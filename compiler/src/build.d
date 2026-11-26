@@ -1432,17 +1432,17 @@ auto sourceFiles()
         lexer: fileArray(env["D"], "
             console.d entity.d errors.d errorsink.d file_manager.d globals.d id.d identifier.d lexer.d location.d tokens.d
         ") ~ fileArray(env["ROOT"], "
-            array.d bitarray.d ctfloat.d file.d filename.d hash.d port.d region.d rmem.d
-            stringtable.d utf.d
+            array.d bitarray.d ctfloat.d file.d filename.d port.d region.d rmem.d
+            stringtable.d
         "),
         common: fileArray(env["COMMON"], "
-            bitfields.d file.d int128.d blake3.d sha.d outbuffer.d smallbuffer.d string.d charactertables.d identifiertables.d
+            bitfields.d file.d hash.d int128.d blake3.d sha.d outbuffer.d smallbuffer.d speller.d string.d charactertables.d identifiertables.d utf.d
         "),
         commonHeaders: fileArray(env["COMMON"], "
             outbuffer.h
         "),
         root: fileArray(env["ROOT"], "
-            aav.d complex.d env.d longdouble.d man.d optional.d response.d speller.d string.d strtold.d
+            aav.d complex.d env.d longdouble.d man.d optional.d response.d string.d strtold.d
         "),
         rootHeaders: fileArray(env["ROOT"], "
             array.h bitarray.h complex_t.h ctfloat.h dcompat.h dsystem.h filename.h longdouble.h

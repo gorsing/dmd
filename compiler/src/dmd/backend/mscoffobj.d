@@ -36,7 +36,7 @@ import dmd.backend.type;
 import dmd.backend.mscoff;
 
 import dmd.common.outbuffer;
-import dmd.root.hash;
+import dmd.common.hash;
 
 nothrow:
 @safe:

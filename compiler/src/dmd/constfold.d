@@ -34,7 +34,7 @@ import dmd.root.complex;
 import dmd.root.ctfloat;
 import dmd.root.port;
 import dmd.root.rmem;
-import dmd.root.utf;
+import dmd.common.utf;
 import dmd.sideeffect;
 import dmd.target;
 import dmd.tokens;

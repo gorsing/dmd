@@ -49,7 +49,7 @@ import dmd.common.outbuffer;
 import dmd.root.port;
 import dmd.root.rmem;
 import dmd.root.string;
-import dmd.root.utf;
+import dmd.common.utf;
 import dmd.tokens;
 import dmd.visitor;
 

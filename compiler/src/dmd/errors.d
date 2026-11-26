@@ -674,7 +674,7 @@ private void printDiagnostic(const(char)* format, va_list ap, ref DiagnosticCont
 // and a caret pointing to the error into `buf`
 private void printErrorLineContext(ref OutBuffer buf, const(char)[] text, size_t offset) @safe
 {
-    import dmd.root.utf : utf_countColumnsUntil;
+    import dmd.common.utf : utf_countColumnsUntil;
 
     if (offset >= text.length)
         return; // Out of bounds (missing source content in SourceLoc)

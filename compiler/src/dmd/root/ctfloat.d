@@ -161,7 +161,7 @@ extern (C++) struct CTFloat
     pure @trusted
     static size_t hash(real_t a)
     {
-        import dmd.root.hash : calcHash;
+        import dmd.common.hash : calcHash;
 
         if (isNaN(a))
             a = real_t.nan;

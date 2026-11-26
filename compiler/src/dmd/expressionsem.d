@@ -80,7 +80,7 @@ import dmd.common.outbuffer;
 import dmd.common.string : fTuple;
 import dmd.rootobject;
 import dmd.root.string;
-import dmd.root.utf;
+import dmd.common.utf;
 import dmd.root.rmem;
 import dmd.semantic2;
 import dmd.semantic3;
@@ -12609,7 +12609,7 @@ private extern (C++) final class ExpressionSemanticVisitor : Visitor
                             }
                             return null;
                         }
-                        import dmd.root.speller : speller;
+                        import dmd.common.speller : speller;
                         if (auto s = speller!findParameter(dve1.var.ident.toString))
                         {
                             eSink.deprecationSupplemental(sc.func.loc, "did you mean to use parameter `%.*s`?\n", s.fTuple.expand);

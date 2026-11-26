@@ -30,6 +30,7 @@ import dmd.root.file;
 import dmd.root.filename;
 import dmd.common.outbuffer;
 import dmd.common.smallbuffer;
+import dmd.common.string : findBetween, findSplit;
 import dmd.root.rmem;
 import dmd.root.string;
 import dmd.utils;

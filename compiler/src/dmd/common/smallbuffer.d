@@ -40,7 +40,7 @@ struct SmallBuffer(Element)
      *  len = number of elements in array
      *  buffer = slice to use as backing-store, if len will fit in it
      */
-    scope this(size_t len, return scope Element[] buffer)
+    @system scope this(size_t len, return scope Element[] buffer)
     {
         if (len <= buffer.length)
         {
@@ -56,7 +56,7 @@ struct SmallBuffer(Element)
         assert(this.length == len);
     }
 
-    ~this()
+    @system ~this()
     {
         if (needsFree)
             free(_extent.ptr);
@@ -67,7 +67,7 @@ struct SmallBuffer(Element)
      * Params:
      *  len = number of elements after resize
      */
-    scope void create(size_t len)
+    @system scope void create(size_t len)
     {
         if (len <= _extent.length)
         {
@@ -85,7 +85,7 @@ struct SmallBuffer(Element)
     }
 
     // Force accesses to extent to be scoped.
-    scope inout extent()
+    scope inout extent() @safe
     {
         return _extent;
     }
@@ -113,7 +113,7 @@ unittest
  *    buffer = where to place the converted string
  * Returns: a slice of `buffer` containing the converted string. A zero follows the slice.
 */
-version(Windows) wchar[] toWStringz(scope const(char)[] narrow, ref SmallBuffer!wchar buffer) nothrow
+version(Windows) @system wchar[] toWStringz(scope const(char)[] narrow, ref SmallBuffer!wchar buffer) nothrow @nogc
 {
     if (narrow is null)
         return null;
@@ -154,7 +154,7 @@ version(Windows) wchar[] toWStringz(scope const(char)[] narrow, ref SmallBuffer!
 * References:
 *  https://msdn.microsoft.com/en-us/library/windows/desktop/aa365247(v=vs.85).aspx
 */
-version(Windows) auto extendedPathThen(alias F)(const(char)[] path)
+version(Windows) @system auto extendedPathThen(alias F)(const(char)[] path)
 {
     import core.sys.windows.winbase;
     import core.sys.windows.winnt;

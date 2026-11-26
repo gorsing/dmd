@@ -21,7 +21,7 @@ import dmd.location;
 import dmd.root.ctfloat;
 import dmd.common.outbuffer;
 import dmd.root.rmem;
-import dmd.root.utf;
+import dmd.common.utf;
 
 enum TOK : ubyte
 {

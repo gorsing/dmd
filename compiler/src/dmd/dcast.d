@@ -43,7 +43,7 @@ import dmd.optimize;
 import dmd.root.ctfloat;
 import dmd.common.outbuffer;
 import dmd.root.rmem;
-import dmd.root.utf;
+import dmd.common.utf;
 import dmd.safe : setUnsafe;
 import dmd.tokens;
 import dmd.typesem;

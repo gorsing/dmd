@@ -29,7 +29,7 @@ import dmd.root.array;
 import dmd.root.ctfloat;
 import dmd.root.port;
 import dmd.root.rmem;
-import dmd.root.utf;
+import dmd.common.utf;
 import dmd.tokens;
 
 nothrow:
