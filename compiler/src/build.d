@@ -41,6 +41,7 @@ __gshared TaskPool taskPool;
 immutable rootRules = [
     &dmdDefault,
     &dmdPGO,
+    &validateCommonBetterC,
     &runDmdUnittest,
     &clean,
     &checkwhitespace,
