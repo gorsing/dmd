@@ -666,7 +666,7 @@ ubyte loadconst(elem* e, int im)
         version (CRuntime_Microsoft)
         {
             // only for longdouble_soft
-            import dmd.root.longdouble;
+            import dmd.common.longdouble;
             immutable targ_real[7] ldval =
             [ld_zero,ld_one,ld_pi,ld_log2t,ld_log2e,ld_log2,ld_ln2];
         }

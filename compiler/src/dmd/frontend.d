@@ -108,7 +108,7 @@ void initDMD(
     import dmd.root.ctfloat : CTFloat;
 
     version (CRuntime_Microsoft)
-        import dmd.root.longdouble : initFPU;
+        import dmd.common.longdouble : initFPU;
 
     import dmd.cond : VersionCondition;
     import dmd.dmodule : Module;

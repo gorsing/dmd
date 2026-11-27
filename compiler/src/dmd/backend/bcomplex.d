@@ -11,10 +11,10 @@
 
 module dmd.backend.bcomplex;
 
-public import dmd.root.longdouble : targ_real = longdouble;
+public import dmd.common.longdouble : targ_real = longdouble;
 import core.stdc.math : fabs, fabsl, sqrt;
 version(CRuntime_Microsoft)
-    private import dmd.root.longdouble : fabsl, sqrt; // needed if longdouble is longdouble_soft
+    private import dmd.common.longdouble : fabsl, sqrt; // needed if longdouble is longdouble_soft
 
 @nogc:
 @safe:

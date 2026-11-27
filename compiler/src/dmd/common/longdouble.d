@@ -6,10 +6,10 @@
  * https://www.digitalmars.com
  * Distributed under the Boost Software License, Version 1.0.
  * (See accompanying file LICENSE or copy at https://www.boost.org/LICENSE_1_0.txt)
- * https://github.com/dlang/dmd/blob/master/src/root/longdouble.d
+ * https://github.com/dlang/dmd/blob/master/compiler/src/dmd/common/longdouble.d
  */
 
-module dmd.root.longdouble;
+module dmd.common.longdouble;
 
 version (CRuntime_Microsoft)
 {

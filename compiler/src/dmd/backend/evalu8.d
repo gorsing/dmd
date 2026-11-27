@@ -1980,7 +1980,7 @@ version (CRuntime_Microsoft)
             return isnan(cast(real)x);
         }
     import core.stdc.math : fabsl;
-    import dmd.root.longdouble : fabsl; // needed if longdouble is longdouble_soft
+    import dmd.common.longdouble : fabsl; // needed if longdouble is longdouble_soft
 }
 else
 {
