@@ -178,6 +178,102 @@ private Expression checkAssignmentAsCondition(Expression e, Scope* sc)
     return e;
 }
 
+/// Only ordinary integer types representable by IntRange.
+private bool isRangeInteger(TY ty)
+{
+    return ty >= Tint8 && ty <= Tuns64;
+}
+
+/**
+ * Intersect the range of v with the bounds implied by this branch.
+ * Reject the entire condition if any operand could change v.
+ */
+private bool refineIntRange(Expression cond, bool truth, VarDeclaration v, ref IntRange range)
+{
+    if (auto neg = cond.isNotExp())
+        return refineIntRange(neg.e1, !truth, v, range);
+
+    auto b = cond.isBinExp();
+    if (!b)
+        return false;
+    if (cond.op == (truth ? EXP.andAnd : EXP.orOr))
+        return refineIntRange(b.e1, truth, v, range) &&
+               refineIntRange(b.e2, truth, v, range);
+
+    bool upper, strict;
+    switch (cond.op)
+    {
+        case EXP.lessThan:       upper = truth;  strict = truth;  break;
+        case EXP.lessOrEqual:    upper = truth;  strict = !truth; break;
+        case EXP.greaterThan:    upper = !truth; strict = truth;  break;
+        case EXP.greaterOrEqual: upper = !truth; strict = !truth; break;
+        default: return false;
+    }
+
+    const reversed = b.e1.op == EXP.int64;
+    auto operand = reversed ? b.e2 : b.e1;
+    auto num = (reversed ? b.e1 : b.e2).isIntegerExp();
+    if (!num || num.type.ty != operand.type.ty || !isRangeInteger(num.type.ty))
+        return false;
+
+    // Integer promotions are harmless only if they preserve every possible value.
+    if (auto ce = operand.isCastExp())
+    {
+        if (!intRangeFromType(ce.type).contains(intRangeFromType(v.type)))
+            return false;
+        operand = ce.e1;
+    }
+    auto ve = operand.isVarExp();
+    if (!ve || ve.var !is v || ve.type.ty != v.type.ty)
+        return false;
+
+    auto bound = getIntRange(num).imin;
+    if (upper != reversed)
+    {
+        if (strict)
+            bound = bound - SignExtendedNumber(1);
+        if (bound < range.imax)
+            range.imax = bound;
+    }
+    else
+    {
+        if (strict)
+            ++bound;
+        if (bound > range.imin)
+            range.imin = bound;
+    }
+    return range.imin <= range.imax;
+}
+
+/** Apply a branch-local range before semantic3 checks the collected returns. */
+private void narrowGuardedReturn(Statement body, Expression condition, bool truth, Scope* sc)
+{
+    // Only unwrap scopes. An intervening statement could invalidate the guard.
+    while (body && body.isScopeStatement())
+        body = body.isScopeStatement().statement;
+    auto rs = body ? body.isReturnStatement() : null;
+    if (!rs || !rs.exp || !rs.exp.isVarExp() || !rs.scope_ || rs.fesFunc)
+        return;
+
+    auto fd = sc.func;
+    if (!fd || fd.inferRetType || sc.inCfile || sc.fes)
+        return;
+    auto tf = fd.type.isTypeFunction();
+    if (!tf || tf.isRef || !tf.next || !isRangeInteger(tf.next.ty))
+        return;
+
+    auto v = rs.exp.isVarExp().var.isVarDeclaration();
+    if (!v || v.parent !is fd || v.isReference() || v.type.isShared() ||
+        v.storage_class & (STC.static_ | STC.extern_ | STC.gshared | STC.lazy_) ||
+        !isRangeInteger(v.type.ty) || rs.exp.type.ty != v.type.ty ||
+        v.type.sizemask() <= tf.next.sizemask())
+        return;
+
+    auto range = intRangeFromType(v.type);
+    if (refineIntRange(condition, truth, v, range) && intRangeFromType(tf.next).contains(range))
+        rs.exp = rs.exp.castTo(rs.scope_, tf.next);
+}
+
 /**
  * Performs semantic analysis in Statement AST nodes
  *
@@ -1887,6 +1983,9 @@ Statement statementSemanticVisit(Statement s, Scope* sc)
         {
             return setError();
         }
+        narrowGuardedReturn(ifs.ifbody, ifs.condition, true, sc);
+        if (ifs.elsebody)
+            narrowGuardedReturn(ifs.elsebody, ifs.condition, false, sc);
         result = ifs;
     }
 
