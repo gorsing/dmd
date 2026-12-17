@@ -1,0 +1,17 @@
+Allow integer narrowing on a directly guarded return
+
+An integer local or value parameter can be returned by value without
+an explicit cast when the enclosing condition proves that it fits the
+declared return type.
+
+---
+ubyte checkedByte(int x)
+{
+    if (0 <= x && x < 256)
+        return x;
+    return 0;
+}
+---
+
+The return must be the only statement in its branch. Changing the upper
+bound to $(D x <= 256) still requires an explicit conversion.
