@@ -727,8 +727,32 @@ $(H3 $(LNAME2 vrp, Value Range Propagation))
     }
     ---
     )
-    $(P Note the implementation does not track the range of possible values for
-    mutable variables:)
+    $(P An $(D if) branch consisting of a single $(D return x;) can narrow
+        an integer local or value parameter to the explicitly declared integer
+        return type. The branch condition must establish that all possible
+        values of $(D x) fit in that type. This rule applies to returns by
+        value and excludes $(D shared) variables and parameters passed by
+        $(D ref), $(D out) or $(D lazy).)
+
+    $(P Bounds come from $(D <), $(D <=), $(D >) or $(D >=) comparisons
+        of the same variable with integer constants. A conversion of the
+        variable in a comparison must preserve its full range. The true branch
+        of $(D &&) and the false branch of $(D ||) combine both bounds.
+        Negation reverses the branch under consideration.)
+
+    $(SPEC_RUNNABLE_EXAMPLE_COMPILE
+    ---
+    ubyte checkedByte(int x)
+    {
+        if (x >= 0 && x <= 255)
+            return x;
+        return 0;
+    }
+    ---
+    )
+
+    $(P The implementation does not propagate ranges of mutable variables
+        from one statement to the next.)
 
     $(SPEC_RUNNABLE_EXAMPLE_COMPILE
     ---
