@@ -21,7 +21,7 @@ nothrow:
 
 // Type used by the front-end for compile-time reals
 public import dmd.common.longdouble : real_t = longdouble;
-import dmd.root.port;
+import dmd.common.port;
 
 private
 {

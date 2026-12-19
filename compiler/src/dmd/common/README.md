@@ -11,6 +11,7 @@
 | [int128.d](https://github.com/dlang/dmd/blob/master/compiler/src/dmd/common/int128.d)       | 128-bit integer arithmetic                                      |
 | [longdouble.d](https://github.com/dlang/dmd/blob/master/compiler/src/dmd/common/longdouble.d) | 80-bit floating point number implementation when not natively supported |
 | [outbuffer.d](https://github.com/dlang/dmd/blob/master/compiler/src/dmd/common/outbuffer.d) | An expandable buffer in which you can write text or binary data |
+| [port.d](https://github.com/dlang/dmd/blob/master/compiler/src/dmd/common/port.d)           | Portable routines for functions that have different implementations on different platforms |
 | [sha.d](https://github.com/dlang/dmd/blob/master/compiler/src/dmd/common/sha.d)             | Compute SHA-1 and SHA-2 hashes                                  |
 | [smallbuffer.d](https://github.com/dlang/dmd/blob/master/compiler/src/dmd/common/smallbuffer.d) | Temporary buffers and Windows string and path helpers       |
 | [speller.d](https://github.com/dlang/dmd/blob/master/compiler/src/dmd/common/speller.d)       | Try to detect typos in identifiers                               |

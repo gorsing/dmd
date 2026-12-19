@@ -32,7 +32,7 @@ import dmd.location;
 import dmd.mtype;
 import dmd.root.complex;
 import dmd.root.ctfloat;
-import dmd.root.port;
+import dmd.common.port;
 import dmd.root.rmem;
 import dmd.common.utf;
 import dmd.sideeffect;

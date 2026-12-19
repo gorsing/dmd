@@ -46,7 +46,7 @@ import dmd.location;
 import dmd.mtype;
 import dmd.root.array;
 import dmd.common.outbuffer;
-import dmd.root.port;
+import dmd.common.port;
 import dmd.root.rmem;
 import dmd.root.string;
 import dmd.common.utf;

@@ -40,7 +40,7 @@ import dmd.root.file;
 import dmd.root.filename;
 import dmd.common.outbuffer;
 import dmd.common.string : fTuple;
-import dmd.root.port;
+import dmd.common.port;
 import dmd.root.rmem;
 import dmd.root.string;
 import dmd.root.stringtable;

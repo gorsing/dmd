@@ -104,8 +104,8 @@ import dmd.aggregate, dmd.aliasthis, dmd.arraytypes, dmd.ast_node,
        dmd.visitor, dmd.vsoptions,
        dmd.root.array, dmd.root.bitarray, dmd.root.complex,
        dmd.root.ctfloat, dmd.root.filename,
-       dmd.root.optional, dmd.root.port, dmd.root.rmem,
-       dmd.common.charactertables, dmd.common.longdouble, dmd.common.outbuffer;"""
+       dmd.root.optional, dmd.root.rmem,
+       dmd.common.charactertables, dmd.common.longdouble, dmd.common.outbuffer, dmd.common.port;"""
 
 # Helper emitted once
 D_HELPER_CODE = r"""private enum hasMangled(alias T, string method, string mangled) = () {

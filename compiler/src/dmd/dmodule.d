@@ -41,7 +41,7 @@ import dmd.parse;
 import dmd.root.array;
 import dmd.root.file;
 import dmd.root.filename;
-import dmd.root.port;
+import dmd.common.port;
 import dmd.root.string;
 import dmd.target;
 import dmd.visitor;

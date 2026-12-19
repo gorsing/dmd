@@ -25,7 +25,7 @@ import dmd.root.env;
 import dmd.root.rmem;
 import dmd.root.filename;
 import dmd.common.outbuffer;
-import dmd.root.port;
+import dmd.common.port;
 import dmd.root.string;
 import dmd.root.stringtable;
 
