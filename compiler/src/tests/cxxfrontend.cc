@@ -15,10 +15,10 @@
 #include "root/dcompat.h"
 #include "root/dsystem.h"
 #include "root/filename.h"
-#include "root/longdouble.h"
+#include "common/longdouble.h"
 #include "root/optional.h"
 #include "common/outbuffer.h"
-#include "root/port.h"
+#include "common/port.h"
 #include "root/rmem.h"
 
 #include "rootobject.h"

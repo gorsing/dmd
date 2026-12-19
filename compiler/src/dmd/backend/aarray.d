@@ -19,7 +19,7 @@ import core.stdc.string;
 
 alias hash_t = size_t;
 
-import dmd.root.hash;
+import dmd.common.hash;
 import dmd.backend.global : err_nomem;
 
 nothrow:

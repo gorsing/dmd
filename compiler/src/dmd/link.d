@@ -30,6 +30,7 @@ import dmd.root.file;
 import dmd.root.filename;
 import dmd.common.outbuffer;
 import dmd.common.smallbuffer;
+import dmd.common.string : findBetween, findSplit;
 import dmd.root.rmem;
 import dmd.root.string;
 import dmd.utils;
@@ -1503,6 +1504,7 @@ void parseLinkerOutput(const(char)[] linkerOutput, ErrorSink eSink, bool betterC
     void missingSymbol(const(char)[] name, const(char)[] referencedFrom)
     {
         import core.demangle: demangle;
+        import dmd.common.string : startsWith;
         if (name.startsWith("__D"))
             name = name[1 .. $]; // MS LINK prepends underscore to the existing one
 

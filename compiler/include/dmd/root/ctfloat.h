@@ -10,7 +10,7 @@
 #pragma once
 
 #include "dcompat.h"
-#include "longdouble.h"
+#include "../common/longdouble.h"
 
 // Type used by the front-end for compile-time reals
 typedef longdouble real_t;

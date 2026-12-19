@@ -20,15 +20,15 @@ import core.stdc.string;
 nothrow:
 
 // Type used by the front-end for compile-time reals
-public import dmd.root.longdouble : real_t = longdouble;
-import dmd.root.port;
+public import dmd.common.longdouble : real_t = longdouble;
+import dmd.common.port;
 
 private
 {
     version(CRuntime_Microsoft)
     {
-        import dmd.root.longdouble : longdouble_soft, ld_sprint;
-        import dmd.root.strtold : strtold = strtold_ms;
+        import dmd.common.longdouble : longdouble_soft, ld_sprint;
+        import dmd.common.strtold : strtold = strtold_ms;
     }
 }
 
@@ -67,13 +67,13 @@ extern (C++) struct CTFloat
 
     static if (!is(real_t == real))
     {
-        static import dmd.root.longdouble;
-        alias sin = dmd.root.longdouble.sinl;
-        alias cos = dmd.root.longdouble.cosl;
-        alias tan = dmd.root.longdouble.tanl;
-        alias sqrt = dmd.root.longdouble.sqrtl;
-        alias fabs = dmd.root.longdouble.fabsl;
-        alias ldexp = dmd.root.longdouble.ldexpl;
+        static import dmd.common.longdouble;
+        alias sin = dmd.common.longdouble.sinl;
+        alias cos = dmd.common.longdouble.cosl;
+        alias tan = dmd.common.longdouble.tanl;
+        alias sqrt = dmd.common.longdouble.sqrtl;
+        alias fabs = dmd.common.longdouble.fabsl;
+        alias ldexp = dmd.common.longdouble.ldexpl;
     }
     else
     {
@@ -91,10 +91,10 @@ extern (C++) struct CTFloat
         static real_t floor(real_t x) { return real_t(cast(double)core.stdc.math.floor(cast(double)x)); }
         static real_t ceil(real_t x) { return real_t(cast(double)core.stdc.math.ceil(cast(double)x)); }
         static real_t trunc(real_t x) { return real_t(cast(double)core.stdc.math.trunc(cast(double)x)); }
-        static import dmd.root.longdouble;
-        alias log = dmd.root.longdouble.logl;
-        alias log2 = dmd.root.longdouble.log2l;
-        alias log10 = dmd.root.longdouble.log10l;
+        static import dmd.common.longdouble;
+        alias log = dmd.common.longdouble.logl;
+        alias log2 = dmd.common.longdouble.log2l;
+        alias log10 = dmd.common.longdouble.log10l;
         static real_t pow(real_t x, real_t y) { return real_t(cast(double)core.stdc.math.powl(cast(double)x, cast(double)y)); }
         static real_t exp(real_t x) { return real_t(cast(double)core.stdc.math.expl(cast(double)x)); }
         static real_t expm1(real_t x) { return real_t(cast(double)core.stdc.math.expm1l(cast(double)x)); }
@@ -161,7 +161,7 @@ extern (C++) struct CTFloat
     pure @trusted
     static size_t hash(real_t a)
     {
-        import dmd.root.hash : calcHash;
+        import dmd.common.hash : calcHash;
 
         if (isNaN(a))
             a = real_t.nan;

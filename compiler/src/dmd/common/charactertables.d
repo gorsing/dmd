@@ -194,7 +194,7 @@ bool isAlphaASCII(const dchar c)
 
 extern(D) private:
 
-// originally from dmd.root.utf
+// originally from dmd.common.utf
 bool isInRange(alias Ranges)(dchar c)
 {
     size_t high = Ranges.length - 1;

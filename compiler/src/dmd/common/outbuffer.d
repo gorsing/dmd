@@ -17,6 +17,7 @@ import core.stdc.string;
 import core.stdc.stdlib;
 
 nothrow:
+@nogc:
 
 // In theory these functions should also restore errno, but we don't care because
 // we abort application on error anyway.
@@ -57,6 +58,7 @@ struct OutBuffer
     // state }
 
   nothrow:
+  @nogc:
 
     /**
     Construct given size.
@@ -287,10 +289,24 @@ struct OutBuffer
     /**
      * Writes a 16 bit value.
      */
-    void write16(int v) nothrow
+    void write16(int v) pure nothrow @nogc @safe
     {
-        auto u = cast(ushort) v;
-        put(&u, u.sizeof);
+        if (doindent && !notlinehead)
+            indent();
+
+        reserve(2);
+        const u = cast(ushort)v;
+        version (LittleEndian)
+        {
+            data[offset] = cast(ubyte)u;
+            data[offset + 1] = cast(ubyte)(u >> 8);
+        }
+        else
+        {
+            data[offset] = cast(ubyte)(u >> 8);
+            data[offset + 1] = cast(ubyte)u;
+        }
+        offset += 2;
     }
 
     /**
@@ -813,11 +829,18 @@ struct OutBuffer
 
     Returns: `true` iff the operation succeeded.
     */
-    extern(D) bool moveToFile(const char[] filename) @system
+    extern(D) bool moveToFile(const char[] filename) @system @nogc
     {
+        import dmd.common.smallbuffer : SmallBuffer;
+
         bool result = true;
-        const filenameZ = (filename ~ "\0").ptr;
-        const bool identical = this[] == FileMapping!(const ubyte)(filenameZ)[];
+        // Null-terminate without a GC allocation so this module stays `-betterC` compatible.
+        char[512] filenameBuf = void;
+        auto filenameSB = SmallBuffer!char(filename.length + 1, filenameBuf);
+        scope filenameZ = filenameSB[];
+        filenameZ[0 .. filename.length] = filename[];
+        filenameZ[filename.length] = '\0';
+        const bool identical = this[] == FileMapping!(const ubyte)(filenameZ.ptr)[];
 
         if (fileMapping && fileMapping.active)
         {
@@ -830,7 +853,7 @@ struct OutBuffer
             {
                 // Resize to fit to get rid of the slack bytes at the end
                 fileMapping.resize(offset);
-                result = fileMapping.moveToFile(filenameZ);
+                result = fileMapping.moveToFile(filenameZ.ptr);
             }
             // Can't call destroy() here because the file mapping is already closed.
             data = null;
@@ -839,12 +862,12 @@ struct OutBuffer
         else
         {
             if (!identical)
-                writeFile(filenameZ, this[]);
+                writeFile(filenameZ.ptr, this[]);
             destroy();
         }
 
         return identical
-            ? result && touchFile(filenameZ)
+            ? result && touchFile(filenameZ.ptr)
             : result;
     }
 }
@@ -957,6 +980,35 @@ unittest
     buf.writeUTF16(0x0000_0011);
     buf.writeUTF16(0x0010_FFFF);
     assert(buf[] == cast(string) "\u0011\U0010FFFF"w);
+}
+
+unittest
+{
+    OutBuffer buf;
+    buf.write16(0x1234);
+    assert(buf.length == 2);
+    version (LittleEndian)
+    {
+        assert(buf[0] == 0x34 && buf[1] == 0x12);
+    }
+    else
+    {
+        assert(buf[0] == 0x12 && buf[1] == 0x34);
+    }
+
+    buf.reset();
+    buf.doindent = true;
+    buf.level = 1;
+    buf.write16(0x1234);
+    assert(buf.length == 3 && buf[0] == '\t');
+    version (LittleEndian)
+    {
+        assert(buf[1] == 0x34 && buf[2] == 0x12);
+    }
+    else
+    {
+        assert(buf[1] == 0x12 && buf[2] == 0x34);
+    }
 }
 
 unittest

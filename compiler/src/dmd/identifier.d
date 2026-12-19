@@ -20,7 +20,7 @@ import dmd.common.outbuffer;
 import dmd.rootobject;
 import dmd.root.string;
 import dmd.root.stringtable;
-import dmd.root.utf;
+import dmd.common.utf;
 import dmd.tokens;
 
 

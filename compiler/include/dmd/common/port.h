@@ -4,7 +4,7 @@
  * https://www.digitalmars.com
  * Distributed under the Boost Software License, Version 1.0.
  * https://www.boost.org/LICENSE_1_0.txt
- * https://github.com/dlang/dmd/blob/master/src/dmd/root/port.h
+ * https://github.com/dlang/dmd/blob/master/compiler/include/dmd/common/port.h
  */
 
 #pragma once
@@ -12,8 +12,8 @@
 // Portable wrapper around compiler/system specific things.
 // The idea is to minimize #ifdef's in the app code.
 
-#include "dsystem.h"
-#include "dcompat.h"
+#include "../root/dsystem.h"
+#include "../root/dcompat.h"
 
 typedef unsigned char utf8_t;
 

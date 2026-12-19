@@ -47,7 +47,7 @@ import dmd.root.array;
 import dmd.root.ctfloat;
 import dmd.root.region;
 import dmd.rootobject;
-import dmd.root.utf;
+import dmd.common.utf;
 import dmd.statement;
 import dmd.tokens;
 import dmd.typesem;

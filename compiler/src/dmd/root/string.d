@@ -22,27 +22,6 @@ inout(char)[] toDString (inout(char)* s) pure nothrow @nogc
     return s ? s[0 .. strlen(s)] : null;
 }
 
-private struct FTuple(T...)
-{
-    T expand;
-}
-
-/// Returns: a (length, ptr) tuple for passing a D string to `printf`-style functions with the format string `%.*s`
-auto fTuple(const(char)[] str)
-{
-    return FTuple!(int, const(char)*)(cast(int) str.length, str.ptr);
-}
-
-///
-unittest
-{
-    import core.stdc.stdio: snprintf;
-    char[6] buf = '.';
-    const(char)[] str = "cutoff"[0..4];
-    snprintf(buf.ptr, buf.length, "%.*s", str.fTuple.expand);
-    assert(buf[] == "cuto\0.");
-}
-
 /**
 Compare two slices for equality, in a case-insensitive way
 
@@ -131,86 +110,6 @@ char[] toCString(scope const(char)[] s) nothrow
 }
 
 /**
- * Strips one leading line terminator of the given string.
- *
- * The following are what the Unicode standard considers as line terminators:
- *
- * | Name                | D Escape Sequence | Unicode Code Point |
- * |---------------------|-------------------|--------------------|
- * | Line feed           | `\n`              | `U+000A`           |
- * | Line tabulation     | `\v`              | `U+000B`           |
- * | Form feed           | `\f`              | `U+000C`           |
- * | Carriage return     | `\r`              | `U+000D`           |
- * | Next line           |                   | `U+0085`           |
- * | Line separator      |                   | `U+2028`           |
- * | Paragraph separator |                   | `U+2029`           |
- *
- * This function will also strip `\r\n`.
- */
-string stripLeadingLineTerminator(string str) pure nothrow @nogc @safe
-{
-    enum nextLine = "\xC2\x85";
-    enum lineSeparator = "\xE2\x80\xA8";
-    enum paragraphSeparator = "\xE2\x80\xA9";
-
-    static assert(lineSeparator.length == paragraphSeparator.length);
-
-    if (str.length == 0)
-        return str;
-
-    switch (str[0])
-    {
-        case '\r':
-        {
-            if (str.length >= 2 && str[1] == '\n')
-                return str[2 .. $];
-            goto case;
-        }
-        case '\v', '\f', '\n': return str[1 .. $];
-
-        case nextLine[0]:
-        {
-            if (str.length >= 2 && str[0 .. 2] == nextLine)
-                return str[2 .. $];
-
-            return str;
-        }
-
-        case lineSeparator[0]:
-        {
-            if (str.length >= lineSeparator.length)
-            {
-                const prefix = str[0 .. lineSeparator.length];
-
-                if (prefix == lineSeparator || prefix == paragraphSeparator)
-                    return str[lineSeparator.length .. $];
-            }
-
-            return str;
-        }
-
-        default: return str;
-    }
-}
-
-unittest
-{
-    assert("".stripLeadingLineTerminator == "");
-    assert("foo".stripLeadingLineTerminator == "foo");
-    assert("\xC2foo".stripLeadingLineTerminator == "\xC2foo");
-    assert("\xE2foo".stripLeadingLineTerminator == "\xE2foo");
-    assert("\nfoo".stripLeadingLineTerminator == "foo");
-    assert("\vfoo".stripLeadingLineTerminator == "foo");
-    assert("\ffoo".stripLeadingLineTerminator == "foo");
-    assert("\rfoo".stripLeadingLineTerminator == "foo");
-    assert("\u0085foo".stripLeadingLineTerminator == "foo");
-    assert("\u2028foo".stripLeadingLineTerminator == "foo");
-    assert("\u2029foo".stripLeadingLineTerminator == "foo");
-    assert("\n\rfoo".stripLeadingLineTerminator == "\rfoo");
-    assert("\r\nfoo".stripLeadingLineTerminator == "foo");
-}
-
-/**
  * A string comparison functions that returns the same result as strcmp
  *
  * Note: Strings are compared based on their ASCII values, no UTF-8 decoding.
@@ -255,46 +154,6 @@ unittest
 }
 
 /**
- * Infers the length `N` of a string literal and coerces its type to a static
- * array with length `N + 1`. Returns the string with a null character appended
- * to the end.
- *
- * Params:
- *  literal = string literal
- *
- * Notes:
- *  - LDC produces quite optimal code for short strings:
- *    - https://d.godbolt.org/z/M69Z1g
- *    - https://gist.github.com/PetarKirov/338e4ab9292b6b2b311a3070572a07fb (backup URL)
-*/
-char[N + 1] toStaticArray(size_t N)(scope const(char)[N] literal)
-{
-    char[N+1] result = void;
-    result[0..N] = literal[0..N];
-    result[N] = 0;
-    return result;
-}
-
-///
-@safe pure nothrow @nogc
-unittest
-{
-    auto m = "123".toStaticArray;
-    const c = "123".toStaticArray;
-    immutable i = "123".toStaticArray;
-    enum e = "123".toStaticArray;
-
-    assert(m == "123\0");
-    assert(c == "123\0");
-    assert(i == "123\0");
-    static assert(e == "123\0");
-
-    const empty = "".toStaticArray;
-    static assert(empty.length == 1);
-    static assert(empty[0] == '\0');
-}
-
-/**
  * Checks if C string `p` starts with `needle`.
  * Params:
  *     p = the C string to check
@@ -317,21 +176,11 @@ do
     return true;
 }
 
-///ditto
-nothrow @nogc pure @safe
-bool startsWith(scope const(char)[] str, scope const(char)[] prefix)
-{
-    if (str.length < prefix.length)
-        return false;
-    return str[0 .. prefix.length] == prefix;
-}
-
 ///
 @system pure nothrow @nogc
 unittest
 {
-    const buf = "123".toStaticArray;
-    const ptr = &buf[0];
+    const ptr = "123".ptr; // string literals are implicitly 0-terminated
     assert(ptr.startsWith(""));
     assert(ptr.startsWith("1"));
     assert(ptr.startsWith("12"));
@@ -450,72 +299,4 @@ auto splitLines(const char[] text)
     }
 
     return Range(text);
-}
-
-private struct FindSplit
-{
-@nogc nothrow pure @safe:
-    const(char)[][3] elem;
-
-    ref const(char)[] opIndex(size_t i) scope return { return elem[i]; }
-    bool opCast() const scope { return elem[1].length > 0; }
-}
-
-/**
-Find a substring in a string and split the string into before and after parts.
-Params:
-  str = string to look into
-  needle = substring to find in str (must not be empty)
-Returns:
-   a `FindSplit` object that casts to `true` iff `needle` was found inside `str`.
-   In that case, `split[1]` is the needle, and `split[0]`/`split[2]` are before/after the needle.
-*/
-FindSplit findSplit(return scope const(char)[] str, scope const(char)[] needle) @safe
-{
-    if (needle.length > str.length)
-        return FindSplit([str, null, null]);
-
-    foreach (i; 0 .. str.length - needle.length + 1)
-    {
-        if (str[i .. i+needle.length] == needle[])
-            return FindSplit([ str[0 .. i], str[i .. i+needle.length], str[i+needle.length .. $] ]);
-    }
-    return FindSplit([str, null, null]);
-}
-
-unittest
-{
-    auto s = findSplit("a b c", "c");
-    assert(s[0] == "a b ");
-    assert(s[1] == "c");
-    assert(s[2] == "");
-    auto s1 = findSplit("a b c", "b");
-    assert(s1[0] == "a ");
-    assert(s1[1] == "b");
-    assert(s1[2] == " c");
-    assert(!findSplit("a b c", "d"));
-    assert(!findSplit("", "d"));
-}
-
-/**
-Find a string inbetween two substrings
-Params:
-  str = string to look into
-  l = substring to find on the left
-  r = substring to find on the right
-Returns:
-   substring of `str` inbetween `l` and `r`
-*/
-const(char)[] findBetween(const(char)[] str, const(char)[] l, const(char)[] r) @safe
-{
-    if (auto s0 = str.findSplit(l))
-        if (auto s1 = s0[2].findSplit(r))
-            return s1[0];
-    return null;
-}
-
-unittest
-{
-    assert(findBetween("a b c", "a ", " c") == "b");
-    assert(findBetween("a b c", "a ", " d") == null);
 }
