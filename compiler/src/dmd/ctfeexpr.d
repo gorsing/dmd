@@ -33,7 +33,7 @@ import dmd.location;
 import dmd.mtype;
 import dmd.root.bitarray;
 import dmd.root.ctfloat;
-import dmd.root.port;
+import dmd.common.port;
 import dmd.root.rmem;
 import dmd.tokens;
 import dmd.typesem;

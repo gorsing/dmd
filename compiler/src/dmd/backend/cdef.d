@@ -123,7 +123,7 @@ alias targ_llong = long;
 alias targ_ullong = ulong;
 alias targ_float = float;
 alias targ_double = double;
-public import dmd.root.longdouble : targ_real = longdouble;
+public import dmd.common.longdouble : targ_real = longdouble;
 
 // Extract most significant register from constant
 ulong MSREG(ulong p) { return (REGSIZE == 2) ? p >> 16 : ((targ_llong.sizeof == 8) ? p >> 32 : 0); }

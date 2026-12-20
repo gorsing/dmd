@@ -163,7 +163,7 @@ import dmd.optimize;
 import dmd.root.aav;
 import dmd.root.string;
 import dmd.root.stringtable;
-import dmd.root.utf;
+import dmd.common.utf;
 import dmd.target;
 import dmd.tokens;
 import dmd.visitor;

@@ -5,8 +5,8 @@ PERMUTE_ARGS:
 ARG_SETS: -version=Single
 ARG_SETS: -version=Double
 
-ARG_SETS(windows): -version=Extended ../src/dmd/root/longdouble.d
-ARG_SETS(windows): -version=ExtendedSoft ../src/dmd/root/longdouble.d
+ARG_SETS(windows): -version=Extended ../src/dmd/common/longdouble.d
+ARG_SETS(windows): -version=ExtendedSoft ../src/dmd/common/longdouble.d
 
 ARG_SETS(linux osx): -version=Extended
 */

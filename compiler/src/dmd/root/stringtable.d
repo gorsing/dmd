@@ -12,7 +12,7 @@
 module dmd.root.stringtable;
 
 import core.stdc.string;
-import dmd.root.rmem, dmd.root.hash;
+import dmd.root.rmem, dmd.common.hash;
 
 nothrow:
 

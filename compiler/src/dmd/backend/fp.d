@@ -14,7 +14,7 @@ module dmd.backend.fp;
 
 import core.stdc.math;
 import core.stdc.fenv;
-import dmd.root.longdouble;
+import dmd.common.longdouble;
 import dmd.backend.cdef;
 
 

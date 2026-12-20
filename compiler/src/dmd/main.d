@@ -406,7 +406,7 @@ private int tryMain(const(char)[][] argv, out Param params)
     reconcileLinkRunLib(params, files.length, target.obj_ext, eSink);
     version(CRuntime_Microsoft)
     {
-        import dmd.root.longdouble;
+        import dmd.common.longdouble;
         initFPU();
     }
     import dmd.root.ctfloat : CTFloat;

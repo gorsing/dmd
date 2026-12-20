@@ -64,7 +64,7 @@ import dmd.root.array;
 import dmd.common.outbuffer;
 import dmd.root.rmem;
 import dmd.rootobject;
-import dmd.root.utf;
+import dmd.common.utf;
 import dmd.sideeffect;
 import dmd.statementsem;
 import dmd.staticassert;

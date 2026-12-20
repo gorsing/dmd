@@ -62,10 +62,10 @@ import dmd.objc;
 import dmd.optimize;
 import dmd.parse;
 import dmd.root.array;
-import dmd.root.string;
 import dmd.root.rmem;
-import dmd.root.speller;
+import dmd.common.speller;
 import dmd.common.outbuffer;
+import dmd.common.string : startsWith;
 import dmd.rootobject;
 import dmd.safe;
 import dmd.semantic2;
@@ -7961,7 +7961,7 @@ Dsymbol search_correct(Dsymbol d, Identifier ident)
     if (auto s = d.search(Loc.initial, ident, SearchOpt.ignoreErrors))
         return s;
 
-    import dmd.root.speller : speller;
+    import dmd.common.speller : speller;
     return speller!symbol_search_fp(ident.toString());
 }
 
