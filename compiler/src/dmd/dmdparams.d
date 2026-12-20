@@ -98,7 +98,8 @@ struct Triple
 
     this(const(char)* _triple)
     {
-        import dmd.root.string : toDString, toCStringThen;
+        import dmd.common.string : toDString;
+        import dmd.root.string : toCStringThen;
         const(char)[] triple = _triple.toDString();
         const(char)[] next()
         {

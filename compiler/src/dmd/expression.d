@@ -33,12 +33,12 @@ import dmd.identifier;
 import dmd.init;
 import dmd.location;
 import dmd.mtype;
-import dmd.root.complex;
-import dmd.root.ctfloat;
+import dmd.common.complex;
+import dmd.common.ctfloat;
 import dmd.root.rmem;
 import dmd.rootobject;
-import dmd.root.string;
-import dmd.root.utf;
+import dmd.common.string : toDString;
+import dmd.common.utf;
 import dmd.tokens;
 import dmd.visitor;
 

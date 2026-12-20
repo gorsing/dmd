@@ -41,7 +41,7 @@ import dmd.target;
 import dmd.tokens;
 import dmd.typesem : pointerTo, size, isIntegral;
 
-import dmd.root.ctfloat;
+import dmd.common.ctfloat;
 import dmd.common.outbuffer;
 import dmd.root.rmem;
 import dmd.rootobject;

@@ -10,7 +10,7 @@
 #pragma once
 
 #include "root/dcompat.h"
-#include "root/ctfloat.h"
+#include "common/ctfloat.h"
 #include "common/outbuffer.h"
 #include "common/charactertables.h"
 #include "root/filename.h"

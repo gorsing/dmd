@@ -4,12 +4,12 @@
  * Copyright: Copyright (C) 1999-2026 by The D Language Foundation, All Rights Reserved
  * Authors:   Walter Bright, https://www.digitalmars.com
  * License:   $(LINK2 https://www.boost.org/LICENSE_1_0.txt, Boost License 1.0)
- * Source:    $(LINK2 https://github.com/dlang/dmd/blob/master/compiler/src/dmd/root/port.d, root/_port.d)
- * Documentation:  https://dlang.org/phobos/dmd_root_port.html
- * Coverage:    https://codecov.io/gh/dlang/dmd/src/master/compiler/src/dmd/root/port.d
+ * Source:    $(LINK2 https://github.com/dlang/dmd/blob/master/compiler/src/dmd/common/port.d, common/_port.d)
+ * Documentation:  https://dlang.org/phobos/dmd_common_port.html
+ * Coverage:    https://codecov.io/gh/dlang/dmd/src/master/compiler/src/dmd/common/port.d
  */
 
-module dmd.root.port;
+module dmd.common.port;
 
 import core.stdc.ctype;
 import core.stdc.errno;

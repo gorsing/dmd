@@ -44,14 +44,14 @@ import dmd.mtype;
 import dmd.nogc;
 import dmd.optimize;
 import dmd.root.array;
-import dmd.root.speller;
+import dmd.common.speller;
 import dmd.root.stringtable;
 import dmd.target;
 import dmd.templatesem : TemplateInstance_semanticTiargs, TemplateInstanceBox;
 import dmd.tokens;
 import dmd.typesem;
 import dmd.rootobject;
-import dmd.root.string;
+import dmd.common.string : toDString;
 
 enum LOGSEMANTIC = false;
 

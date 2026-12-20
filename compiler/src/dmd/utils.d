@@ -17,7 +17,6 @@ import dmd.location;
 import dmd.root.file;
 import dmd.root.filename;
 import dmd.common.outbuffer;
-import dmd.root.string;
 
 nothrow:
 

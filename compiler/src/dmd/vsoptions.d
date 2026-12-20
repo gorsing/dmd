@@ -23,7 +23,7 @@ import dmd.root.env;
 import dmd.root.filename;
 import dmd.common.outbuffer;
 import dmd.root.rmem;
-import dmd.root.string : toDString;
+import dmd.common.string : toDString;
 
 // VS2015 (14.0) is the oldest version that ships the Universal CRT (UCRT)
 private immutable supportedPre2017Versions = ["14.0"];

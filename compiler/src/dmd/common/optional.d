@@ -4,11 +4,11 @@
  * Copyright:   Copyright (C) 1999-2026 by The D Language Foundation, All Rights Reserved
  * Authors:     $(LINK2 https://www.digitalmars.com, Walter Bright)
  * License:     $(LINK2 https://www.boost.org/LICENSE_1_0.txt, Boost License 1.0)
- * Source:      $(LINK2 https://github.com/dlang/dmd/blob/master/compiler/src/dmd/root/optional.d, root/_optional.d)
- * Documentation:  https://dlang.org/phobos/dmd_root_optional.html
- * Coverage:    https://codecov.io/gh/dlang/dmd/src/master/compiler/src/dmd/root/optional.d
+ * Source:      $(LINK2 https://github.com/dlang/dmd/blob/master/compiler/src/dmd/common/optional.d, common/_optional.d)
+ * Documentation:  https://dlang.org/phobos/dmd_common_optional.html
+ * Coverage:    https://codecov.io/gh/dlang/dmd/src/master/compiler/src/dmd/common/optional.d
  */
-module dmd.root.optional;
+module dmd.common.optional;
 
 nothrow:
 
@@ -48,6 +48,9 @@ extern (C++) struct Optional(T)
     private bool present;
 
   nothrow:
+  @nogc:
+  @safe:
+  pure:
 
     /// Creates an `Optional` with the given value
     this(T value)

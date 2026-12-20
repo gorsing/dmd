@@ -25,7 +25,7 @@ import dmd.location;
 import dmd.mtype;
 import dmd.typesem;
 import dmd.root.array;
-import dmd.root.ctfloat;
+import dmd.common.ctfloat;
 
 version (DMDLIB)
 {

@@ -16,9 +16,9 @@
 #include "visitor.h"
 #include "tokens.h"
 
-#include "root/complex_t.h"
+#include "common/complex_t.h"
 #include "root/dcompat.h"
-#include "root/optional.h"
+#include "common/optional.h"
 
 class Type;
 class TypeVector;

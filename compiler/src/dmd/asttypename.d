@@ -30,7 +30,7 @@ import dmd.dmodule;
 import dmd.mtype;
 import dmd.identifier;
 import dmd.init;
-import dmd.root.complex;
+import dmd.common.complex;
 import dmd.rootobject;
 import dmd.statement;
 import dmd.staticassert;

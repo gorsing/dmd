@@ -46,10 +46,10 @@ import dmd.location;
 import dmd.mtype;
 import dmd.root.array;
 import dmd.common.outbuffer;
-import dmd.root.port;
+import dmd.common.port;
 import dmd.root.rmem;
-import dmd.root.string;
-import dmd.root.utf;
+import dmd.common.string : iequals, toDString;
+import dmd.common.utf;
 import dmd.tokens;
 import dmd.visitor;
 
