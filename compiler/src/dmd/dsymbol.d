@@ -40,7 +40,7 @@ import dmd.nspace;
 import dmd.root.aav;
 import dmd.root.rmem;
 import dmd.rootobject;
-import dmd.root.string;
+import dmd.common.string : toDString;
 import dmd.statement;
 import dmd.staticassert;
 import dmd.tokens;

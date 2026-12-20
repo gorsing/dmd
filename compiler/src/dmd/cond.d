@@ -27,7 +27,7 @@ import dmd.location;
 import dmd.mtype;
 import dmd.common.outbuffer;
 import dmd.rootobject;
-import dmd.root.string;
+import dmd.common.string : toDString;
 import dmd.tokens;
 import dmd.utils;
 import dmd.visitor;

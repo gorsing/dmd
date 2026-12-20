@@ -4,14 +4,14 @@
  * Copyright:   Copyright (C) 1999-2026 by The D Language Foundation, All Rights Reserved
  * Authors:     $(LINK2 https://www.digitalmars.com, Walter Bright)
  * License:     $(LINK2 https://www.boost.org/LICENSE_1_0.txt, Boost License 1.0)
- * Source:      $(LINK2 https://github.com/dlang/dmd/blob/master/compiler/src/dmd/root/complex.d, _complex.d)
- * Documentation:  https://dlang.org/phobos/dmd_root_complex.html
- * Coverage:    https://codecov.io/gh/dlang/dmd/src/master/compiler/src/dmd/root/complex.d
+ * Source:      $(LINK2 https://github.com/dlang/dmd/blob/master/compiler/src/dmd/common/complex.d, common/_complex.d)
+ * Documentation:  https://dlang.org/phobos/dmd_common_complex.html
+ * Coverage:    https://codecov.io/gh/dlang/dmd/src/master/compiler/src/dmd/common/complex.d
  */
 
-module dmd.root.complex;
+module dmd.common.complex;
 
-import dmd.root.ctfloat;
+import dmd.common.ctfloat;
 
 nothrow:
 
@@ -21,15 +21,18 @@ extern (C++) struct complex_t
     real_t im;
 
   nothrow:
+  @nogc:
+  @safe:
+  pure:
 
     this() @disable;
 
     this(real_t re)
     {
-        this(re, CTFloat.zero);
+        this(re, real_t(0));
     }
 
-    this(real_t re, real_t im) @safe
+    this(real_t re, real_t im)
     {
         this.re = re;
         this.im = im;
@@ -105,12 +108,12 @@ extern (C++) struct complex_t
     }
 }
 
-extern (C++) real_t creall(complex_t x) @safe
+extern (C++) real_t creall(complex_t x) pure @nogc @safe
 {
     return x.re;
 }
 
-extern (C++) real_t cimagl(complex_t x) @safe
+extern (C++) real_t cimagl(complex_t x) pure @nogc @safe
 {
     return x.im;
 }

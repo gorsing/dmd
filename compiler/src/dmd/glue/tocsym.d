@@ -15,7 +15,7 @@ import core.stdc.stdio;
 import core.stdc.string;
 
 import dmd.root.array;
-import dmd.root.complex;
+import dmd.common.complex;
 import dmd.root.rmem;
 
 import dmd.glue.e2ir;

@@ -16,8 +16,8 @@ import core.stdc.stdio;
 import dmd.common.outbuffer;
 import dmd.root.array;
 import dmd.root.filename;
-import dmd.root.string: toDString;
-import dmd.root.utf : utf_countColumnsUntil;
+import dmd.common.string : toDString;
+import dmd.common.utf : utf_countColumnsUntil;
 
 /// How code locations are formatted for diagnostic reporting
 enum MessageStyle : ubyte

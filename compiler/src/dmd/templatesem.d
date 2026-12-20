@@ -47,7 +47,7 @@ import dmd.mtype;
 import dmd.opover;
 import dmd.optimize;
 import dmd.root.array;
-import dmd.root.string : toDString;
+import dmd.common.string : toDString;
 import dmd.common.outbuffer;
 import dmd.rootobject;
 import dmd.semantic2;
@@ -556,7 +556,7 @@ bool declareParameter(TemplateParameter _this, Scope* sc)
  */
 private size_t arrayObjectHash(ref Objects oa1)
 {
-    import dmd.root.hash : mixHash;
+    import dmd.common.hash : mixHash;
 
     size_t hash = 0;
     foreach (o1; oa1)
@@ -586,8 +586,8 @@ private size_t arrayObjectHash(ref Objects oa1)
  */
 private size_t expressionHash(Expression e)
 {
-    import dmd.root.ctfloat : CTFloat;
-    import dmd.root.hash : calcHash, mixHash;
+    import dmd.common.ctfloat : CTFloat;
+    import dmd.common.hash : calcHash, mixHash;
 
     switch (e.op)
     {

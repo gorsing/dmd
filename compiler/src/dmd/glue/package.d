@@ -21,8 +21,8 @@ import dmd.root.array;
 import dmd.root.file;
 import dmd.root.filename;
 import dmd.common.outbuffer;
+import dmd.common.string : fTuple, toDString;
 import dmd.root.rmem;
-import dmd.root.string;
 
 // `ObjcGlue_initialize` and `generateCodeAndWrite` (declared below)
 // are the only public functions of this package

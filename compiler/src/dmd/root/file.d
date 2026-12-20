@@ -26,6 +26,7 @@ import dmd.root.string;
 import dmd.common.file;
 import dmd.common.outbuffer;
 import dmd.common.smallbuffer;
+import dmd.common.string : toDString;
 
 nothrow:
 

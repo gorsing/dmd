@@ -40,7 +40,7 @@ import dmd.hdrgen : visibilityToBuffer;
 import dmd.id : Id;
 import dmd.location : Loc;
 import dmd.root.filename;
-import dmd.root.string : toDString;
+import dmd.common.string : toDString;
 import dmd.utils : escapePath;
 
 /**

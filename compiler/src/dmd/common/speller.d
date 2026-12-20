@@ -1,17 +1,17 @@
 /**
  * Spell checker
  *
- * Does not have any dependencies on the rest of DMD.
+ * Depends only on DMD's common utility modules.
  *
  * Copyright: Copyright (C) 1999-2026 by The D Language Foundation, All Rights Reserved
  * Authors:   Walter Bright, https://www.digitalmars.com
  * License:   $(LINK2 https://www.boost.org/LICENSE_1_0.txt, Boost License 1.0)
- * Source:    $(LINK2 https://github.com/dlang/dmd/blob/master/compiler/src/dmd/root/speller.d, root/_speller.d)
- * Documentation:  https://dlang.org/phobos/dmd_root_speller.html
- * Coverage:    https://codecov.io/gh/dlang/dmd/src/master/compiler/src/dmd/root/speller.d
+ * Source:    $(LINK2 https://github.com/dlang/dmd/blob/master/compiler/src/dmd/common/speller.d, common/_speller.d)
+ * Documentation:  https://dlang.org/phobos/dmd_common_speller.html
+ * Coverage:    https://codecov.io/gh/dlang/dmd/src/master/compiler/src/dmd/common/speller.d
  */
 
-module dmd.root.speller;
+module dmd.common.speller;
 
 /**************************************************
  * Looks for correct spelling.
@@ -24,7 +24,9 @@ module dmd.root.speller;
  *      T.init = no correct spellings found,
  *      otherwise the value returned by dg() for first possible correct spelling
  */
-auto speller(alias dg)(const(char)[] seed)
+// Let @nogc/nothrow be inferred from dg: semantic lookup callbacks may allocate or throw.
+// Keep this @system because a callback can return a value that aliases the scratch buffer.
+@system auto speller(alias dg)(const(char)[] seed)
 if (isSearchFunction!dg)
 {
     const size_t maxdist = seed.length < 4 ? seed.length / 2 : 2;
@@ -40,8 +42,6 @@ if (isSearchFunction!dg)
 
 private:
 
-import core.stdc.stdlib;
-import core.stdc.string;
 import dmd.common.smallbuffer : SmallBuffer;
 
 enum isSearchFunction(alias fun) = is(searchFunctionType!fun);
@@ -56,7 +56,7 @@ alias searchFunctionType(alias fun) = typeof(() {int x; return fun("", x);}());
  * Returns:
  *      whatever dg returns, null if no match
  */
-auto spellerX(alias dg)(const(char)[] seed, bool flag)
+@system auto spellerX(alias dg)(const(char)[] seed, bool flag)
 {
     if (!seed.length)
         return null;
@@ -149,7 +149,7 @@ auto spellerX(alias dg)(const(char)[] seed, bool flag)
  * Returns:
  *      whatever dg returns, null if no match
  */
-auto spellerY(alias dg)(const(char)[] seed, size_t index, out int cost)
+@system auto spellerY(alias dg)(const(char)[] seed, size_t index, out int cost)
 {
     if (!seed.length)
         return null;
@@ -225,7 +225,7 @@ immutable string idchars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ
  *      true    if the cost is less or equal 0, meaning we can stop looking
  *      false   otherwise
  */
-bool combineSpellerResult(T)(ref T p, ref int cost, T np, int ncost)
+@system bool combineSpellerResult(T)(ref T p, ref int cost, T np, int ncost)
 {
     if (np && ncost < cost) // if np is better
     {

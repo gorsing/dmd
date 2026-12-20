@@ -55,7 +55,7 @@ import dmd.optimize;
 import dmd.opover;
 import dmd.parse;
 import dmd.common.outbuffer;
-import dmd.root.string;
+import dmd.common.string : toDString;
 import dmd.safe : isSafe, isSaferD, setUnsafe;
 import dmd.semantic2;
 import dmd.sideeffect;

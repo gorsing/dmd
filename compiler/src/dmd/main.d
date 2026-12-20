@@ -26,6 +26,7 @@ import core.stdc.string;
 import dmd.arraytypes : Modules, Strings;
 import dmd.astenums;
 import dmd.common.outbuffer;
+import dmd.common.string : toCString, toDString;
 import dmd.compiler;
 import dmd.cond;
 import dmd.console;
@@ -406,10 +407,10 @@ private int tryMain(const(char)[][] argv, out Param params)
     reconcileLinkRunLib(params, files.length, target.obj_ext, eSink);
     version(CRuntime_Microsoft)
     {
-        import dmd.root.longdouble;
+        import dmd.common.longdouble;
         initFPU();
     }
-    import dmd.root.ctfloat : CTFloat;
+    import dmd.common.ctfloat : CTFloat;
     CTFloat.initialize();
 
     // Predefined version identifiers

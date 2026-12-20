@@ -2408,7 +2408,7 @@ public:
         }
         else
         {
-            import dmd.root.string : toDString;
+            import dmd.common.string : toDString;
             assert(tf.next, fd.loc.toChars().toDString());
 
             tf.next == AST.Type.tsize_t ? originalType.next.accept(this) : tf.next.accept(this);
@@ -2768,7 +2768,7 @@ public:
     {
         debug (Debug_DtoH) mixin(traceVisit!e);
 
-        import dmd.root.ctfloat : CTFloat;
+        import dmd.common.ctfloat : CTFloat;
 
         // Special case NaN and Infinity because floatToBuffer
         // uses D literals (`nan` and `infinity`)

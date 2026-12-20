@@ -563,6 +563,8 @@ string[string] getEnvironment()
         env["SEP"] = `\`;
         auto druntimePath = environment.get("DRUNTIME_PATH", testPath(`..\..\druntime`));
         auto phobosPath = environment.get("PHOBOS_PATH", testPath(`..\..\..\phobos`));
+        env["DRUNTIME_PATH"] = druntimePath;
+        env["PHOBOS_PATH"] = phobosPath;
         env["DFLAGS"] = `-I"%s\import" -I"%s"`.format(druntimePath, phobosPath);
         env["LIB"] = phobosPath ~ ";" ~ environment.get("LIB");
     }
@@ -574,6 +576,8 @@ string[string] getEnvironment()
         env["SEP"] = "/";
         auto druntimePath = environment.get("DRUNTIME_PATH", testPath(`../../druntime`));
         auto phobosPath = environment.get("PHOBOS_PATH", testPath(`../../../phobos`));
+        env["DRUNTIME_PATH"] = druntimePath;
+        env["PHOBOS_PATH"] = phobosPath;
 
         // default to PIC, use PIC=1/0 to en-/disable PIC.
         // Note that shared libraries and C files are always compiled with PIC.

@@ -49,7 +49,7 @@ import dmd.backend.ty;
 
 version (CRuntime_Microsoft)
 {
-    import dmd.root.longdouble;
+    import dmd.common.longdouble;
 }
 
 

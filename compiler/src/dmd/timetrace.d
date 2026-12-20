@@ -20,7 +20,7 @@ import dmd.dsymbol;
 import dmd.expression;
 import dmd.root.array;
 import dmd.common.outbuffer;
-import dmd.root.string : toDString;
+import dmd.common.string : toDString;
 import dmd.json : writeEscapeJSONString;
 
 // Thread local profiler instance (multithread currently not supported because compiler is single-threaded)

@@ -29,7 +29,7 @@ import dmd.init;
 import dmd.location;
 import dmd.mtype;
 import dmd.printast;
-import dmd.root.ctfloat;
+import dmd.common.ctfloat;
 import dmd.sideeffect;
 import dmd.tokens;
 import dmd.typesem;

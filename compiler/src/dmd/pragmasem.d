@@ -542,7 +542,7 @@ private bool pragmaMangleSemantic(Loc loc, Scope* sc, Expressions* args, Dsymbol
     StringExp verifyMangleString(ref Expression e)
     {
         import dmd.mangle : isValidMangling;
-        import dmd.root.utf : utf_decodeChar;
+        import dmd.common.utf : utf_decodeChar;
         auto se = semanticString(sc, e, "pragma mangle argument");
         if (!se)
             return null;

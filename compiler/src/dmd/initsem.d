@@ -1227,7 +1227,7 @@ Initializer initializerSemantic(Initializer init, Scope* sc, ref Type tx, NeedIn
             auto rexp = ci.initializerList[0].initializer.initializerToExpression(sc, null, eSink);
             auto imexp = ci.initializerList[1].initializer.initializerToExpression(sc, null, eSink);
 
-            import dmd.root.ctfloat;
+            import dmd.common.ctfloat;
             auto newExpr = new AddExp(ci.loc, rexp,
             new MulExp(ci.loc, imexp, new RealExp(ci.loc, CTFloat.one, Type.timaginary64)));
 

@@ -23,7 +23,7 @@ import dmd.func;
 import dmd.location;
 import dmd.mangle;
 import dmd.mtype;
-import dmd.root.ctfloat;
+import dmd.common.ctfloat;
 import dmd.tokens;
 import dmd.id;
 static import core.bitop;
