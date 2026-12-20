@@ -32,9 +32,9 @@ import dmd.init : Initializer, NeedInterpret;
 import dmd.location : Loc;
 import dmd.mtype /*: Covariant, Type, Parameter, ParameterList*/;
 import dmd.rootobject : RootObject;
-import dmd.root.optional;
+import dmd.common.optional;
 import dmd.common.longdouble : real_t = longdouble;
-import dmd.root.complex;
+import dmd.common.complex;
 import dmd.semantic3;
 import dmd.statement : Statement, AsmStatement, GccAsmStatement;
 

@@ -94,7 +94,7 @@ version (unittest)
     char[] testEnvironment(const(char)* str) nothrow pure
     {
         import core.stdc.string: strlen;
-        import dmd.root.string : toDString;
+        import dmd.common.string : toDString;
         switch (str.toDString())
         {
         case "Foo":
@@ -356,7 +356,7 @@ private char[] lookupInEnvironment(scope const(char)* cp) nothrow
     }
     else
     {
-        import dmd.root.string : toDString;
+        import dmd.common.string : toDString;
         OutBuffer buf;
         if (File.read(cp.toDString(), buf))
             return null;

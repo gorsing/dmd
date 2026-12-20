@@ -13,6 +13,19 @@ module dmd.common.string;
 
 @safe pure nothrow @nogc:
 
+extern (C) private pure @system @nogc nothrow
+{
+    pragma(mangle, "malloc") void* pureMalloc(size_t);
+}
+
+version (unittest)
+{
+    extern (C) private pure @system @nogc nothrow
+    {
+        pragma(mangle, "free") void pureFree(void*);
+    }
+}
+
 /**
  * Strips one leading line terminator of the given string.
  *
@@ -236,4 +249,161 @@ unittest
 {
     assert(findBetween("a b c", "a ", " c") == "b");
     assert(findBetween("a b c", "a ", " d") == null);
+}
+
+/// Slices a `\0`-terminated C-string, excluding the terminator
+@trusted
+inout(char)[] toDString(inout(char)* s)
+{
+    import core.stdc.string : strlen;
+    return s ? s[0 .. strlen(s)] : null;
+}
+
+@trusted
+unittest
+{
+    const(char)* p = null;
+    assert(p.toDString is null);
+    assert("".ptr.toDString == "");
+    assert("hello".ptr.toDString == "hello");
+    assert("hello\0world".ptr.toDString == "hello");
+}
+
+/**
+Compare two slices for equality, in a case-insensitive way
+
+Comparison is based on `char` and does not do decoding.
+As a result, it's only really accurate for plain ASCII strings.
+
+Params:
+s1 = string to compare
+s2 = string to compare
+
+Returns:
+`true` if `s1 == s2` regardless of case
+*/
+@trusted
+extern(D) static bool iequals(const(char)[] s1, const(char)[] s2)
+{
+    import core.stdc.ctype : toupper;
+
+    if (s1.length != s2.length)
+        return false;
+
+    foreach (idx, c1; s1)
+    {
+        // Since we did a length check, it is safe to bypass bounds checking
+        const c2 = s2.ptr[idx];
+        if (c1 != c2)
+            if (toupper(c1) != toupper(c2))
+                return false;
+    }
+    return true;
+}
+
+unittest
+{
+    assert(iequals("", ""));
+    assert(iequals("Hello World", "hELLo wORLd"));
+    assert(!iequals("hello", "world"));
+    assert(!iequals("hello", "hell"));
+}
+
+/**
+ * A string comparison functions that returns the same result as strcmp
+ *
+ * Note: Strings are compared based on their ASCII values, no UTF-8 decoding.
+ *
+ * Some C functions (e.g. `qsort`) require a `int` result for comparison.
+ * See_Also: Druntime's `core.internal.string`
+ */
+int dstrcmp()( scope const char[] s1, scope const char[] s2 ) @trusted
+{
+    immutable len = s1.length <= s2.length ? s1.length : s2.length;
+    if (__ctfe)
+    {
+        foreach (const u; 0 .. len)
+        {
+            if (s1[u] != s2[u])
+                return s1[u] > s2[u] ? 1 : -1;
+        }
+    }
+    else
+    {
+        import core.stdc.string : memcmp;
+
+        const ret = memcmp( s1.ptr, s2.ptr, len );
+        if ( ret )
+            return ret;
+    }
+    return s1.length < s2.length ? -1 : (s1.length > s2.length);
+}
+
+//
+unittest
+{
+    assert(dstrcmp("Fraise", "Fraise")      == 0);
+    assert(dstrcmp("Baguette", "Croissant") < 0);
+    assert(dstrcmp("Croissant", "Baguette") > 0);
+
+    static assert(dstrcmp("Baguette", "Croissant") < 0);
+
+    // UTF-8 decoding for the CT variant
+    assert(dstrcmp("안녕하세요!", "안녕하세요!") == 0);
+    static assert(dstrcmp("안녕하세요!", "안녕하세요!") == 0);
+}
+
+/**
+ * Convert a D string to a NUL-terminated C string by allocating memory
+ * with C `malloc`, copying it, and appending a terminating 0.
+ *
+ * The returned slice has the same length as `s`; the byte at
+ * `result.ptr[result.length]` is the terminator. Free `result.ptr`
+ * with `free` when it is no longer needed.
+ *
+ * Params:
+ *     s = string to copy
+ * Returns:
+ *     NUL-terminated copy of `s`, excluding the terminator from its length
+ */
+@trusted
+char[] toCString(scope const(char)[] s)
+{
+    import core.stdc.string : memcpy;
+
+    const length = s.length;
+    auto p = cast(char*) pureMalloc(length + 1);
+    p || assert(0, "toCString: out of memory");
+    if (length)
+        memcpy(p, s.ptr, length);
+    p[length] = 0;
+    return p[0 .. length];
+}
+
+@trusted
+unittest
+{
+    auto s = "hello".toCString();
+    assert(s == "hello");
+    assert(s.ptr[s.length] == '\0');
+    pureFree(s.ptr);
+
+    auto empty = "".toCString();
+    assert(empty.length == 0);
+    assert(empty.ptr !is null);
+    assert(empty.ptr[0] == '\0');
+    pureFree(empty.ptr);
+
+    const(char)[] nullSlice;
+    auto fromNull = nullSlice.toCString();
+    assert(fromNull.length == 0);
+    assert(fromNull.ptr !is null);
+    assert(fromNull.ptr[0] == '\0');
+    pureFree(fromNull.ptr);
+
+    auto withNul = "a\0b".toCString();
+    assert(withNul.length == 3);
+    assert(withNul[0 .. 3] == "a\0b");
+    assert(withNul.ptr[3] == '\0');
+    pureFree(withNul.ptr);
 }

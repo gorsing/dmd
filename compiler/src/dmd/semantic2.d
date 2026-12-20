@@ -58,7 +58,7 @@ import dmd.parse;
 import dmd.root.filename;
 import dmd.common.outbuffer;
 import dmd.root.rmem;
-import dmd.root.string : toDString;
+import dmd.common.string : toDString;
 import dmd.rootobject;
 import dmd.common.utf;
 import dmd.sideeffect;

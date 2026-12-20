@@ -51,7 +51,7 @@ import dmd.templatesem : TemplateInstance_semanticTiargs, TemplateInstanceBox;
 import dmd.tokens;
 import dmd.typesem;
 import dmd.rootobject;
-import dmd.root.string;
+import dmd.common.string : toDString;
 
 enum LOGSEMANTIC = false;
 

@@ -44,7 +44,7 @@ import dmd.location;
 import dmd.mtype;
 import dmd.root.rmem;
 import dmd.root.array;
-import dmd.root.ctfloat;
+import dmd.common.ctfloat;
 import dmd.root.region;
 import dmd.rootobject;
 import dmd.common.utf;

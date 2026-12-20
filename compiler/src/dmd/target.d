@@ -320,7 +320,7 @@ extern (C++) struct Target
     import dmd.astenums : LINK, TY;
     import dmd.mtype : Type, TypeFunction, TypeTuple;
     import dmd.typesem;
-    import dmd.root.ctfloat : real_t;
+    import dmd.common.ctfloat : real_t;
     import dmd.statement : Statement;
     import dmd.tokens : EXP;
 
@@ -1298,7 +1298,7 @@ extern (C++) struct Target
     {
         import dmd.dmdparams : driverParams;
         import dmd.expression : IntegerExp, StringExp;
-        import dmd.root.string : toDString;
+        import dmd.common.string : toDString;
 
         StringExp stringExp(const(char)[] sval)
         {

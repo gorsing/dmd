@@ -40,7 +40,7 @@ import dmd.intrange;
 import dmd.mtype;
 import dmd.opover;
 import dmd.optimize;
-import dmd.root.ctfloat;
+import dmd.common.ctfloat;
 import dmd.common.outbuffer;
 import dmd.root.rmem;
 import dmd.common.utf;

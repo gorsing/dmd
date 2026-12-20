@@ -18,6 +18,7 @@ import core.stdc.string;
 
 import dmd.common.file;
 import dmd.common.outbuffer;
+import dmd.common.string : toDString;
 
 import dmd.root.array;
 import dmd.root.file;

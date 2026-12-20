@@ -26,7 +26,7 @@ import dmd.common.smallbuffer;
 import dmd.common.outbuffer;
 import dmd.common.charactertables;
 import dmd.root.array;
-import dmd.root.ctfloat;
+import dmd.common.ctfloat;
 import dmd.common.port;
 import dmd.root.rmem;
 import dmd.common.utf;

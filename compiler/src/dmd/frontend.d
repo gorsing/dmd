@@ -105,7 +105,7 @@ void initDMD(
     ContractChecks contractChecks = ContractChecks()
 )
 {
-    import dmd.root.ctfloat : CTFloat;
+    import dmd.common.ctfloat : CTFloat;
 
     version (CRuntime_Microsoft)
         import dmd.common.longdouble : initFPU;

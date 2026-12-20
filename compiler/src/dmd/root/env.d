@@ -12,6 +12,7 @@ module dmd.root.env;
 
 import core.stdc.string;
 import core.sys.posix.stdlib;
+import dmd.common.string : toDString;
 import dmd.root.array;
 import dmd.root.rmem;
 import dmd.root.string;

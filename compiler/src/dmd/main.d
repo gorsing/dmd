@@ -26,6 +26,7 @@ import core.stdc.string;
 import dmd.arraytypes : Modules, Strings;
 import dmd.astenums;
 import dmd.common.outbuffer;
+import dmd.common.string : toCString, toDString;
 import dmd.compiler;
 import dmd.cond;
 import dmd.console;
@@ -409,7 +410,7 @@ private int tryMain(const(char)[][] argv, out Param params)
         import dmd.common.longdouble;
         initFPU();
     }
-    import dmd.root.ctfloat : CTFloat;
+    import dmd.common.ctfloat : CTFloat;
     CTFloat.initialize();
 
     // Predefined version identifiers

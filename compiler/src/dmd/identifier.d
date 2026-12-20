@@ -18,7 +18,7 @@ import dmd.id;
 import dmd.location;
 import dmd.common.outbuffer;
 import dmd.rootobject;
-import dmd.root.string;
+import dmd.common.string : toDString;
 import dmd.root.stringtable;
 import dmd.common.utf;
 import dmd.tokens;

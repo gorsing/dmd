@@ -4,13 +4,13 @@
  * https://www.digitalmars.com
  * Distributed under the Boost Software License, Version 1.0.
  * https://www.boost.org/LICENSE_1_0.txt
- * https://github.com/dlang/dmd/blob/master/src/dmd/root/ctfloat.h
+ * https://github.com/dlang/dmd/blob/master/compiler/include/dmd/common/ctfloat.h
  */
 
 #pragma once
 
-#include "dcompat.h"
-#include "../common/longdouble.h"
+#include "../root/dcompat.h"
+#include "longdouble.h"
 
 // Type used by the front-end for compile-time reals
 typedef longdouble real_t;

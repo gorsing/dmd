@@ -240,7 +240,7 @@ private extern(C++) final class Semantic3Visitor : Visitor
     {
         //printf("FuncDeclaration::semantic3(%s '%s', sc = %p)\n", funcdecl.kind(), funcdecl.toChars(), sc);
         import dmd.timetrace;
-        import dmd.root.string : toDString;
+        import dmd.common.string : toDString;
         timeTraceBeginEvent(TimeTraceEventType.sema3);
         scope (exit) timeTraceEndEvent(TimeTraceEventType.sema3, funcdecl);
 

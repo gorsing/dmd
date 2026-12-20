@@ -719,7 +719,7 @@ struct OutBuffer
      * Extract the data as a slice and take ownership of it.
      *
      * When `true` is passed as an argument, this function behaves
-     * like `dmd.utils.toDString(thisbuffer.extractChars())`.
+     * like `dmd.common.string.toDString(thisbuffer.extractChars())`.
      *
      * Params:
      *   nullTerminate = When `true`, the data will be `null` terminated.

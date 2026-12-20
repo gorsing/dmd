@@ -28,9 +28,9 @@ struct ASTBase
     import dmd.root.array;
     import dmd.rootobject;
     import dmd.common.outbuffer;
-    import dmd.root.ctfloat;
+    import dmd.common.ctfloat;
     import dmd.root.rmem;
-    import dmd.root.string : toDString;
+    import dmd.common.string : toDString;
     import dmd.root.stringtable;
 
     import dmd.tokens;

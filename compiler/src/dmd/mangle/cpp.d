@@ -43,7 +43,7 @@ import dmd.nspace;
 import dmd.root.array;
 import dmd.common.outbuffer;
 import dmd.rootobject;
-import dmd.root.string;
+import dmd.common.string : dstrcmp;
 import dmd.target;
 import dmd.typesem;
 import dmd.visitor;

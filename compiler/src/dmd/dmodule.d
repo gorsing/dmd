@@ -42,7 +42,7 @@ import dmd.root.array;
 import dmd.root.file;
 import dmd.root.filename;
 import dmd.common.port;
-import dmd.root.string;
+import dmd.common.string : toDString;
 import dmd.target;
 import dmd.visitor;
 

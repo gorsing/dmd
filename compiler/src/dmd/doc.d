@@ -48,7 +48,7 @@ import dmd.root.array;
 import dmd.common.outbuffer;
 import dmd.common.port;
 import dmd.root.rmem;
-import dmd.root.string;
+import dmd.common.string : iequals, toDString;
 import dmd.common.utf;
 import dmd.tokens;
 import dmd.visitor;

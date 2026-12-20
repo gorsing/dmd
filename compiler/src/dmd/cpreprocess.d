@@ -31,7 +31,7 @@ import dmd.root.array;
 import dmd.root.file;
 import dmd.root.filename;
 import dmd.root.rmem;
-import dmd.root.string;
+import dmd.common.string : toDString;
 
 // Use default for other versions
 version (Posix)   version = runPreprocessor;

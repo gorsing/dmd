@@ -10589,7 +10589,7 @@ bool _isZeroInit(Expression exp)
         case EXP.float64:
         case EXP.complex80:
         {
-            import dmd.root.ctfloat : CTFloat;
+            import dmd.common.ctfloat : CTFloat;
             return (exp.toReal()      is CTFloat.zero) &&
                    (exp.toImaginary() is CTFloat.zero);
         }

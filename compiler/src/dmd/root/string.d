@@ -10,48 +10,7 @@
  */
 module dmd.root.string;
 
-import core.stdc.string;
-import dmd.root.rmem;
-
 nothrow:
-
-/// Slices a `\0`-terminated C-string, excluding the terminator
-inout(char)[] toDString (inout(char)* s) pure nothrow @nogc
-{
-    import core.stdc.string : strlen;
-    return s ? s[0 .. strlen(s)] : null;
-}
-
-/**
-Compare two slices for equality, in a case-insensitive way
-
-Comparison is based on `char` and does not do decoding.
-As a result, it's only really accurate for plain ASCII strings.
-
-Params:
-s1 = string to compare
-s2 = string to compare
-
-Returns:
-`true` if `s1 == s2` regardless of case
-*/
-extern(D) static bool iequals(const(char)[] s1, const(char)[] s2) pure nothrow @nogc
-{
-    import core.stdc.ctype : toupper;
-
-    if (s1.length != s2.length)
-        return false;
-
-    foreach (idx, c1; s1)
-    {
-        // Since we did a length check, it is safe to bypass bounds checking
-        const c2 = s2.ptr[idx];
-        if (c1 != c2)
-            if (toupper(c1) != toupper(c2))
-                return false;
-    }
-    return true;
-}
 
 /**
 Copy the content of `src` into a C-string ('\0' terminated) then call `dg`
@@ -73,7 +32,6 @@ The return value of `T`
 */
 auto toCStringThen(alias dg)(const(char)[] src) nothrow
 {
-    import dmd.root.rmem : mem;
     import dmd.common.smallbuffer : SmallBuffer;
 
     const len = src.length + 1;
@@ -90,67 +48,6 @@ unittest
     assert("Hello world".toCStringThen!((v) => v == "Hello world\0"));
     assert("Hello world\0".toCStringThen!((v) => v == "Hello world\0\0"));
     assert(null.toCStringThen!((v) => v == "\0"));
-}
-
-/*********************************************
- * Convert a D string to a C string by allocating memory,
- * copying it, and adding a terminating 0.
- * Params:
- *      s = string to copy
- * Result:
- *      0-terminated copy of s
- */
-char[] toCString(scope const(char)[] s) nothrow
-{
-    const length = s.length;
-    char* p = cast(char*)mem.xmalloc_noscan(length + 1);
-    memcpy(p, s.ptr, length);
-    p[length] = 0;
-    return p[0 .. length];
-}
-
-/**
- * A string comparison functions that returns the same result as strcmp
- *
- * Note: Strings are compared based on their ASCII values, no UTF-8 decoding.
- *
- * Some C functions (e.g. `qsort`) require a `int` result for comparison.
- * See_Also: Druntime's `core.internal.string`
- */
-int dstrcmp()( scope const char[] s1, scope const char[] s2 ) @trusted
-{
-    immutable len = s1.length <= s2.length ? s1.length : s2.length;
-    if (__ctfe)
-    {
-        foreach (const u; 0 .. len)
-        {
-            if (s1[u] != s2[u])
-                return s1[u] > s2[u] ? 1 : -1;
-        }
-    }
-    else
-    {
-        import core.stdc.string : memcmp;
-
-        const ret = memcmp( s1.ptr, s2.ptr, len );
-        if ( ret )
-            return ret;
-    }
-    return s1.length < s2.length ? -1 : (s1.length > s2.length);
-}
-
-//
-unittest
-{
-    assert(dstrcmp("Fraise", "Fraise")      == 0);
-    assert(dstrcmp("Baguette", "Croissant") < 0);
-    assert(dstrcmp("Croissant", "Baguette") > 0);
-
-    static assert(dstrcmp("Baguette", "Croissant") < 0);
-
-    // UTF-8 decoding for the CT variant
-    assert(dstrcmp("안녕하세요!", "안녕하세요!") == 0);
-    static assert(dstrcmp("안녕하세요!", "안녕하세요!") == 0);
 }
 
 /**

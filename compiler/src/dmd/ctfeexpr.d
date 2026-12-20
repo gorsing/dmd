@@ -32,7 +32,7 @@ import dmd.hdrgen : toErrMsg;
 import dmd.location;
 import dmd.mtype;
 import dmd.root.bitarray;
-import dmd.root.ctfloat;
+import dmd.common.ctfloat;
 import dmd.common.port;
 import dmd.root.rmem;
 import dmd.tokens;
