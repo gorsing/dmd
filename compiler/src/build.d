@@ -41,6 +41,8 @@ __gshared TaskPool taskPool;
 immutable rootRules = [
     &dmdDefault,
     &dmdPGO,
+    &validateCommonBetterC,
+    &validateStrictBetterC,
     &runDmdUnittest,
     &clean,
     &checkwhitespace,
@@ -349,6 +351,33 @@ alias validateCommonBetterC = makeRule!((builder, rule) => builder
     .name("common-betterc")
     .description("Verify that common is -betterC compatible")
     .deps([ common("-betterc", ["-betterC"]) ])
+);
+
+/// Returns: the rule that builds the strict root and common object file
+alias strict = makeRuleWithArgs!((MethodInitializer!BuildRule builder, BuildRule rule,
+                                  string suffix, string[] extraFlags) => builder
+    .name("strict")
+    .target(env["G"].buildPath("strict" ~ suffix).objName)
+    .sources(sources.common ~ sources.strictRoot)
+    .msg("(DC) STRICT" ~ suffix)
+    .command([
+        env["HOST_DMD_RUN"],
+        "-c",
+        "-of" ~ rule.target,
+        ]
+        .chain(
+            flags["DFLAGS"], extraFlags,
+
+            // source files need to have relative paths in order for the code coverage
+            // .lst files to be named properly for CodeCov to find them
+            rule.sources.map!(e => e.relativePath(compilerDir))
+        ).array)
+);
+
+alias validateStrictBetterC = makeRule!((builder, rule) => builder
+    .name("strict-betterc")
+    .description("Verify that common and strict root modules are -betterC compatible")
+    .deps([ strict("-betterc", ["-betterC"]) ])
 );
 
 /// Returns: the rule that builds the backend object file
@@ -1342,7 +1371,7 @@ auto sourceFiles()
     static struct Sources
     {
         DmdSources dmd;
-        string[] lexer, common, root, backend, commonHeaders, frontendHeaders, rootHeaders;
+        string[] lexer, common, root, strictRoot, backend, commonHeaders, frontendHeaders, rootHeaders;
     }
     static string[] fileArray(string dir, string files)
     {
@@ -1411,6 +1440,9 @@ auto sourceFiles()
         "),
         root: fileArray(env["ROOT"], "
             aav.d complex.d env.d longdouble.d man.d optional.d response.d speller.d string.d strtold.d
+        "),
+        strictRoot: fileArray(env["ROOT"], "
+            complex.d ctfloat.d hash.d longdouble.d optional.d port.d speller.d strtold.d utf.d string.d
         "),
         rootHeaders: fileArray(env["ROOT"], "
             array.h bitarray.h complex_t.h ctfloat.h dcompat.h dsystem.h filename.h longdouble.h
