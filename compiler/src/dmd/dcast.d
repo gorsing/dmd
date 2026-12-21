@@ -104,20 +104,30 @@ IntRange intRangeFromType(Type type, bool isUnsigned)
  *   e = Expression that is to be casted
  *   sc = Current scope
  *   t = Expected resulting type
- *   knownRange = optional proven range of this variable use
  *
  * Returns:
  *   The resulting casted expression (mutating `e`), or `ErrorExp`
  *    if such an implicit conversion is not possible.
  */
-Expression implicitCastTo(Expression e, Scope* sc, Type t, scope const(IntRange)* knownRange = null)
+Expression implicitCastTo(Expression e, Scope* sc, Type t)
+{
+    return implicitCastToImpl(e, sc, t, null);
+}
+
+/// Apply a branch-local range to this use without changing the declaration.
+package Expression implicitCastWithRange(VarExp e, Scope* sc, Type t, scope const ref IntRange range)
+{
+    return implicitCastToImpl(e, sc, t, &range);
+}
+
+private Expression implicitCastToImpl(Expression e, Scope* sc, Type t, scope const(IntRange)* knownRange)
 {
     auto eSink = global.errorSink;
 
     Expression visit(Expression e)
     {
         //printf("Expression.implicitCastTo(%s of type %s) => %s\n", e.toChars(), e.type.toChars(), t.toChars());
-        if (const match = (sc && sc.inCfile) ? e.cimplicitConvTo(t) : e.implicitConvTo(t, knownRange))
+        if (const match = (sc && sc.inCfile) ? e.cimplicitConvTo(t) : implicitConvToImpl(e, t, knownRange))
         {
             // no need for an extra cast when matching is exact
 
@@ -308,12 +318,16 @@ Expression implicitCastTo(Expression e, Scope* sc, Type t, scope const(IntRange)
  * Params:
  *   e = Expression that is to be casted
  *   t = Expected resulting type
- *   knownRange = optional proven range of this variable use
  *
  * Returns:
  *   The `MATCH` level between `e.type` and `t`.
  */
-MATCH implicitConvTo(Expression e, Type t, scope const(IntRange)* knownRange = null)
+MATCH implicitConvTo(Expression e, Type t)
+{
+    return implicitConvToImpl(e, t, null);
+}
+
+private MATCH implicitConvToImpl(Expression e, Type t, scope const(IntRange)* knownRange)
 {
     auto eSink = global.errorSink;
 
