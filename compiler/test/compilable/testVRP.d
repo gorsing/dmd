@@ -610,3 +610,17 @@ auto guardedInference(int x)
 }
 
 static assert(is(typeof(guardedInference(0)) == int));
+
+static if (__traits(compiles, {
+    ubyte guardedTrait(int x)
+    {
+        if (x >= 0 && x <= 255)
+            return x;
+        return 0;
+    }
+}))
+    enum guardedTraitCompiles = true;
+else
+    enum guardedTraitCompiles = false;
+
+static assert(guardedTraitCompiles);

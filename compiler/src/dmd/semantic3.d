@@ -1099,7 +1099,9 @@ private extern(C++) final class Semantic3Visitor : Visitor
                                 const guarded = !match && exp is rs.exp &&
                                     guards.rangeFor(rs, funcdecl, tret, range);
                                 const errors = global.startGagging();
-                                auto implicitlyCastedExp = exp.implicitCastTo(sc3, tret, guarded ? &range : null);
+                                auto implicitlyCastedExp = guarded
+                                    ? exp.isVarExp().implicitCastWithRange(sc3, tret, range)
+                                    : exp.implicitCastTo(sc3, tret);
                                 global.endGagging(errors);
 
                                 // <https://github.com/dlang/dmd/issues/20888>
