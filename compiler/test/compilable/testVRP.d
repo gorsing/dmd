@@ -578,11 +578,35 @@ ubyte guardedPromotion(short x)
 
 static assert(guardedPromotion(255) == 255 && guardedPromotion(-1) == 0);
 
+ubyte guardedLongBound(short x)
+{
+    if (0 <= x && x < 256L)
+        return x;
+    return 0;
+}
+
+static assert(guardedLongBound(-1) == 0 && guardedLongBound(255) == 255 &&
+              guardedLongBound(256) == 0);
+
+ubyte guardedMultiple(int x, int y)
+{
+    if (0 <= x && x <= 127)
+        return x;
+    if (y < 128 || y > 255)
+        return 0;
+    else
+        return y;
+}
+
+static assert(guardedMultiple(127, 256) == 127);
+static assert(guardedMultiple(-1, 255) == 255);
+static assert(guardedMultiple(-1, 256) == 0);
+
 auto guardedInference(int x)
 {
     if (x >= 0 && x <= 255)
         return x;
-    return 0;
+    return ubyte(0);
 }
 
 static assert(is(typeof(guardedInference(0)) == int));
