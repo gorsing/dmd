@@ -727,18 +727,25 @@ $(H3 $(LNAME2 vrp, Value Range Propagation))
     }
     ---
     )
-    $(P An $(D if) branch consisting of a single $(D return x;) can narrow
-        an integer local or value parameter to the explicitly declared integer
-        return type. The branch condition must establish that all possible
-        values of $(D x) fit in that type. This rule applies to returns by
-        value and excludes $(D shared) variables and parameters passed by
-        $(D ref), $(D out) or $(D lazy).)
+    $(P A branch of an $(D if) statement containing only $(D return x;)
+        may implicitly narrow $(D x) to the function's explicitly declared
+        return type if the condition restricts $(D x) to that type's range.
+        The function must return by value. Both types must be among
+        $(D byte), $(D ubyte), $(D short), $(D ushort), $(D int), $(D uint),
+        $(D long) and $(D ulong).)
 
-    $(P Bounds come from $(D <), $(D <=), $(D >) or $(D >=) comparisons
-        of the same variable with integer constants. A conversion of the
-        variable in a comparison must preserve its full range. The true branch
-        of $(D &&) and the false branch of $(D ||) combine both bounds.
-        Negation reverses the branch under consideration.)
+    $(P $(D x) must be a non-$(D shared) automatic local variable or a
+        value parameter of the same function. This rule excludes
+        $(D ref), $(D out) and $(D lazy) parameters, as well as returns
+        from $(D foreach) bodies implemented as delegates.)
+
+    $(P After constant folding, each comparison must use $(D x) and an
+        integer constant, in either order, with $(D <), $(D <=), $(D >)
+        or $(D >=). Each intermediate integer conversion of $(D x) must
+        preserve every value of its original type. The true branch of
+        $(D &&) and the false branch of $(D ||) combine the restrictions
+        of both operands. Negation exchanges the true and false cases.
+        If any operand is unsupported, this rule does not apply.)
 
     $(SPEC_RUNNABLE_EXAMPLE_COMPILE
     ---
@@ -751,8 +758,10 @@ $(H3 $(LNAME2 vrp, Value Range Propagation))
     ---
     )
 
-    $(P The implementation does not propagate ranges of mutable variables
-        from one statement to the next.)
+    $(P The restriction applies only to the direct return in that branch.
+        It does not apply to assignments or to a return following the
+        $(D if) statement. In general, the implementation does not track
+        the range of a mutable variable across statements.)
 
     $(SPEC_RUNNABLE_EXAMPLE_COMPILE
     ---

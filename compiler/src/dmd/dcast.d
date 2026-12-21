@@ -104,19 +104,20 @@ IntRange intRangeFromType(Type type, bool isUnsigned)
  *   e = Expression that is to be casted
  *   sc = Current scope
  *   t = Expected resulting type
+ *   knownRange = optional proven range of this variable use
  *
  * Returns:
  *   The resulting casted expression (mutating `e`), or `ErrorExp`
  *    if such an implicit conversion is not possible.
  */
-Expression implicitCastTo(Expression e, Scope* sc, Type t)
+Expression implicitCastTo(Expression e, Scope* sc, Type t, scope const(IntRange)* knownRange = null)
 {
     auto eSink = global.errorSink;
 
     Expression visit(Expression e)
     {
         //printf("Expression.implicitCastTo(%s of type %s) => %s\n", e.toChars(), e.type.toChars(), t.toChars());
-        if (const match = (sc && sc.inCfile) ? e.cimplicitConvTo(t) : e.implicitConvTo(t))
+        if (const match = (sc && sc.inCfile) ? e.cimplicitConvTo(t) : e.implicitConvTo(t, knownRange))
         {
             // no need for an extra cast when matching is exact
 
@@ -307,11 +308,12 @@ Expression implicitCastTo(Expression e, Scope* sc, Type t)
  * Params:
  *   e = Expression that is to be casted
  *   t = Expected resulting type
+ *   knownRange = optional proven range of this variable use
  *
  * Returns:
  *   The `MATCH` level between `e.type` and `t`.
  */
-MATCH implicitConvTo(Expression e, Type t)
+MATCH implicitConvTo(Expression e, Type t, scope const(IntRange)* knownRange = null)
 {
     auto eSink = global.errorSink;
 
@@ -351,7 +353,8 @@ MATCH implicitConvTo(Expression e, Type t)
          */
         if (e.type.isIntegral() && t.isIntegral() && e.type.isTypeBasic() && t.isTypeBasic())
         {
-            IntRange src = getIntRange(e);
+            assert(!knownRange || e.isVarExp());
+            IntRange src = knownRange ? *knownRange : getIntRange(e);
             IntRange target = intRangeFromType(t);
             if (target.contains(src))
             {
