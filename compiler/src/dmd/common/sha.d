@@ -666,7 +666,7 @@ public:
     }
 }
 
-unittest
+@nogc nothrow unittest
 {
     // only instantiate what is actually used
 
@@ -679,15 +679,16 @@ unittest
     alias SHA512_256 = SHA!(1024, 256); /// SHA alias for SHA-512/256, hash is ubyte[32]
 
     // not all bootstrap compiler versions allow hex string
-    int nibble(char ch)
+    int nibble(char ch) pure nothrow @nogc @safe
     {
         return ch >= '0' && ch <= '9' ? ch - '0'
             : ch >= 'a' && ch <= 'f' ? ch - 'a' + 10
             : ch >= 'A' && ch <= 'F' ? ch - 'A' + 10 : 0;
     }
-    ubyte[] hexString(string s)
+    ubyte[N] hexString(size_t N)(string s) pure nothrow @nogc @safe
     {
-        ubyte[] hex = new ubyte[s.length / 2];
+        assert(s.length == 2 * N);
+        ubyte[N] hex;
         for (size_t i = 0; i < hex.length; i++)
             hex[i] = cast(ubyte)((nibble(s[2 * i]) << 4) | nibble(s[2 * i + 1]));
         return hex;
@@ -697,48 +698,48 @@ unittest
     sha.put(cast(ubyte[])"abcdef");
     sha.start();
     sha.put(cast(ubyte[])"");
-    assert(sha.finish() == hexString("da39a3ee5e6b4b0d3255bfef95601890afd80709"));
+    assert(sha.finish() == hexString!20("da39a3ee5e6b4b0d3255bfef95601890afd80709"));
 
     SHA224 sha224;
     sha224.put(cast(ubyte[])"abcdef");
     sha224.start();
     sha224.put(cast(ubyte[])"");
-    assert(sha224.finish() == hexString("d14a028c2a3a2bc9476102bb288234c415a2b01f828ea62ac5b3e42f"));
+    assert(sha224.finish() == hexString!28("d14a028c2a3a2bc9476102bb288234c415a2b01f828ea62ac5b3e42f"));
 
     SHA256 sha256;
     sha256.put(cast(ubyte[])"abcdef");
     sha256.start();
     sha256.put(cast(ubyte[])"");
     assert(sha256.finish() ==
-           hexString("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"));
+           hexString!32("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"));
 
     SHA384 sha384;
     sha384.put(cast(ubyte[])"abcdef");
     sha384.start();
     sha384.put(cast(ubyte[])"");
-    assert(sha384.finish() ==
-           hexString("38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c"
-                    ~"0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b"));
+    enum expectedSHA384 = "38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c"
+                        ~ "0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b";
+    assert(sha384.finish() == hexString!48(expectedSHA384));
 
     SHA512 sha512;
     sha512.put(cast(ubyte[])"abcdef");
     sha512.start();
     sha512.put(cast(ubyte[])"");
-    assert(sha512.finish() ==
-           hexString("cf83e1357eefb8bdf1542850d66d8007d620e4050b571"
-                    ~"5dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e"));
+    enum expectedSHA512 = "cf83e1357eefb8bdf1542850d66d8007d620e4050b571"
+                        ~ "5dc83f4a921d36ce9ce47d0d13c5d85f2b0ff8318d2877eec2f63b931bd47417a81a538327af927da3e";
+    assert(sha512.finish() == hexString!64(expectedSHA512));
 
     SHA512_224 sha512_224;
     sha512_224.put(cast(ubyte[])"abcdef");
     sha512_224.start();
     sha512_224.put(cast(ubyte[])"");
     assert(sha512_224.finish() ==
-           hexString("6ed0dd02806fa89e25de060c19d3ac86cabb87d6a0ddd05c333b84f4"));
+           hexString!28("6ed0dd02806fa89e25de060c19d3ac86cabb87d6a0ddd05c333b84f4"));
 
     SHA512_256 sha512_256;
     sha512_256.put(cast(ubyte[])"abcdef");
     sha512_256.start();
     sha512_256.put(cast(ubyte[])"");
     assert(sha512_256.finish() ==
-           hexString("c672b8d1ef56ed28ab87c3622c5114069bdd3ad7b8f9737498d0c01ecef0967a"));
+           hexString!32("c672b8d1ef56ed28ab87c3622c5114069bdd3ad7b8f9737498d0c01ecef0967a"));
 }
