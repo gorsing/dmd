@@ -111,12 +111,23 @@ IntRange intRangeFromType(Type type, bool isUnsigned)
  */
 Expression implicitCastTo(Expression e, Scope* sc, Type t)
 {
+    return implicitCastToImpl(e, sc, t, null);
+}
+
+/// Apply a branch-local range to this use without changing the declaration.
+package Expression implicitCastWithRange(VarExp e, Scope* sc, Type t, scope const ref IntRange range)
+{
+    return implicitCastToImpl(e, sc, t, &range);
+}
+
+private Expression implicitCastToImpl(Expression e, Scope* sc, Type t, scope const(IntRange)* knownRange)
+{
     auto eSink = global.errorSink;
 
     Expression visit(Expression e)
     {
         //printf("Expression.implicitCastTo(%s of type %s) => %s\n", e.toChars(), e.type.toChars(), t.toChars());
-        if (const match = (sc && sc.inCfile) ? e.cimplicitConvTo(t) : e.implicitConvTo(t))
+        if (const match = (sc && sc.inCfile) ? e.cimplicitConvTo(t) : implicitConvToImpl(e, t, knownRange))
         {
             // no need for an extra cast when matching is exact
 
@@ -313,6 +324,11 @@ Expression implicitCastTo(Expression e, Scope* sc, Type t)
  */
 MATCH implicitConvTo(Expression e, Type t)
 {
+    return implicitConvToImpl(e, t, null);
+}
+
+private MATCH implicitConvToImpl(Expression e, Type t, scope const(IntRange)* knownRange)
+{
     auto eSink = global.errorSink;
 
     MATCH visit(Expression e)
@@ -351,7 +367,8 @@ MATCH implicitConvTo(Expression e, Type t)
          */
         if (e.type.isIntegral() && t.isIntegral() && e.type.isTypeBasic() && t.isTypeBasic())
         {
-            IntRange src = getIntRange(e);
+            assert(!knownRange || e.isVarExp());
+            IntRange src = knownRange ? *knownRange : getIntRange(e);
             IntRange target = intRangeFromType(t);
             if (target.contains(src))
             {

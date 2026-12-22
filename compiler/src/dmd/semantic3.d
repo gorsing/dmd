@@ -50,6 +50,7 @@ import dmd.identifier;
 import dmd.init;
 import dmd.initsem;
 import dmd.hdrgen;
+import dmd.intrange;
 import dmd.location;
 import dmd.mtype;
 import dmd.nogc;
@@ -59,6 +60,7 @@ import dmd.objc;
 import dmd.opover;
 import dmd.optimize;
 import dmd.parse;
+import dmd.root.aav;
 import dmd.root.filename;
 import dmd.root.array;
 import dmd.common.outbuffer;
@@ -77,6 +79,7 @@ import dmd.templateparamsem;
 import dmd.templatesem;
 import dmd.typesem;
 import dmd.visitor;
+import dmd.visitor.postorder;
 
 version (IN_GCC) { /* Not using Fast DFA */ }
 else version = FastDFA;
@@ -86,6 +89,139 @@ version (FastDFA)
 
 enum LOG = false;
 
+/// Exclude character types, bool and enums from guarded narrowing.
+private bool isRangeInteger(TY ty)
+{
+    switch (ty)
+    {
+        case Tint8:  case Tuns8:
+        case Tint16: case Tuns16:
+        case Tint32: case Tuns32:
+        case Tint64: case Tuns64:
+            return true;
+        default:
+            return false;
+    }
+}
+
+/**
+ * Intersect the range of v with the bounds implied by this branch.
+ * Reject the entire condition if any operand could change v.
+ */
+private bool refineIntRange(Expression cond, bool truth, VarDeclaration v, ref IntRange range)
+{
+    if (auto neg = cond.isNotExp())
+        return refineIntRange(neg.e1, !truth, v, range);
+
+    auto b = cond.isBinExp();
+    if (!b)
+        return false;
+    if (cond.op == (truth ? EXP.andAnd : EXP.orOr))
+        return refineIntRange(b.e1, truth, v, range) &&
+               refineIntRange(b.e2, truth, v, range);
+
+    bool upper, strict;
+    switch (cond.op)
+    {
+        case EXP.lessThan:       upper = truth;  strict = truth;  break;
+        case EXP.lessOrEqual:    upper = truth;  strict = !truth; break;
+        case EXP.greaterThan:    upper = !truth; strict = truth;  break;
+        case EXP.greaterOrEqual: upper = !truth; strict = !truth; break;
+        default: return false;
+    }
+
+    const reversed = b.e1.isIntegerExp() !is null;
+    auto operand = reversed ? b.e2 : b.e1;
+    auto num = (reversed ? b.e1 : b.e2).isIntegerExp();
+    if (!num || num.type.ty != operand.type.ty || !isRangeInteger(num.type.ty))
+        return false;
+
+    // A comparison can promote short to int and then to long.
+    while (auto ce = operand.isCastExp())
+    {
+        if (!isRangeInteger(ce.type.ty) ||
+            !intRangeFromType(ce.type).contains(intRangeFromType(v.type)))
+            return false;
+        operand = ce.e1;
+    }
+    auto ve = operand.isVarExp();
+    if (!ve || ve.var !is v || ve.type.ty != v.type.ty)
+        return false;
+
+    auto bound = getIntRange(num).imin;
+    if (upper != reversed)
+    {
+        if (strict)
+            bound = bound - SignExtendedNumber(1);
+        if (bound < range.imax)
+            range.imax = bound;
+    }
+    else
+    {
+        if (strict)
+            ++bound;
+        if (bound > range.imin)
+            range.imin = bound;
+    }
+    return range.imin <= range.imax;
+}
+
+/// Index direct returns once, and only if an ordinary conversion failed.
+private extern(C++) final class ReturnGuards : StoppableVisitor
+{
+    alias visit = typeof(super).visit;
+
+    private AssocArray!(ReturnStatement, IfStatement) guards;
+    private bool indexed;
+
+    private static extern (D) ReturnStatement directReturn(Statement body)
+    {
+        // A label could bypass the condition. An earlier statement could change x.
+        while (body && body.isScopeStatement())
+            body = body.isScopeStatement().statement;
+        return body ? body.isReturnStatement() : null;
+    }
+
+    override void visit(Statement s)
+    {
+    }
+
+    override void visit(IfStatement s)
+    {
+        if (auto rs = directReturn(s.ifbody))
+            *guards.getLvalue(rs) = s;
+        if (auto rs = directReturn(s.elsebody))
+            *guards.getLvalue(rs) = s;
+    }
+
+    extern (D) bool rangeFor(ReturnStatement rs, FuncDeclaration fd, Type target, out IntRange range)
+    {
+        auto ve = rs.exp.isVarExp();
+        if (!ve || !rs.scope_ || rs.fesFunc || rs.scope_.inCfile || rs.scope_.fes ||
+            fd.inferRetType || !fd.fbody || !isRangeInteger(target.ty) || !isRangeInteger(ve.type.ty) ||
+            ve.type.sizemask() <= target.sizemask())
+            return false;
+
+        auto v = ve.var.isVarDeclaration();
+        if (!v || v.parent !is fd || v.isReference() || v.type.isShared() ||
+            v.storage_class & (STC.static_ | STC.extern_ | STC.gshared | STC.lazy_) ||
+            ve.type.ty != v.type.ty)
+            return false;
+
+        if (!indexed)
+        {
+            indexed = true;
+            walkPostorder(fd.fbody, this);
+        }
+        auto guard = guards[rs];
+        if (!guard)
+            return false;
+
+        const truth = directReturn(guard.ifbody) is rs;
+        range = intRangeFromType(v.type);
+        return refineIntRange(guard.condition, truth, v, range);
+    }
+}
 
 /*************************************
  * Does semantic analysis on function bodies.
@@ -847,6 +983,7 @@ private extern(C++) final class Semantic3Visitor : Visitor
 
                 if (funcdecl.returns)
                 {
+                    scope guards = new ReturnGuards();
                     bool implicit0 = fds.addReturn0();
                     Type tret = implicit0 ? Type.tint32 : f.next;
                     assert(tret.ty != Tvoid);
@@ -887,7 +1024,8 @@ private extern(C++) final class Semantic3Visitor : Visitor
                          * that a promotion to `immutable` or `inout` (through a cast) will
                          * match the return type.
                          */
-                        if (!exp.implicitConvTo(tret) && funcdecl.isTypeIsolated(exp.type))
+                        const match = exp.implicitConvTo(tret);
+                        if (!match && funcdecl.isTypeIsolated(exp.type))
                         {
                             /* https://issues.dlang.org/show_bug.cgi?id=20073
                              *
@@ -957,8 +1095,13 @@ private extern(C++) final class Semantic3Visitor : Visitor
                             const hasCopyCtor = exp.type.ty == Tstruct && (cast(TypeStruct)exp.type).sym.hasCopyCtor;
                             if (!hasCopyCtor || !exp.isLvalue())
                             {
+                                IntRange range;
+                                const guarded = !match && exp is rs.exp &&
+                                    guards.rangeFor(rs, funcdecl, tret, range);
                                 const errors = global.startGagging();
-                                auto implicitlyCastedExp = exp.implicitCastTo(sc3, tret);
+                                auto implicitlyCastedExp = guarded
+                                    ? exp.isVarExp().implicitCastWithRange(sc3, tret, range)
+                                    : exp.implicitCastTo(sc3, tret);
                                 global.endGagging(errors);
 
                                 // <https://github.com/dlang/dmd/issues/20888>

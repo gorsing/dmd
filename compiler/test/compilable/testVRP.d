@@ -522,3 +522,105 @@ void testShiftRightOnNegative()
     static assert(!__traits(compiles, b = arr.length >> neg));
     static assert(!__traits(compiles, b = arr.length << neg));
 }
+
+ubyte guardedByte(int x) @safe
+{
+    if (x >= 0 && x <= 255)
+        return x;
+    return 0;
+}
+
+byte guardedSigned(long x)
+{
+    if (-129L < x && 128L > x)
+    {
+        return x;
+    }
+    return 0;
+}
+
+ushort guardedUnsigned(ulong x)
+{
+    if (x >= 65536UL)
+        return 0;
+    else
+        return x;
+}
+
+byte guardedElse(int x)
+{
+    if (x < -128 || x > 127)
+        return 0;
+    else
+        return x;
+}
+
+ubyte guardedLocal(int input)
+{
+    immutable x = input;
+    if (!(x < 0 || 256 <= x))
+        return x;
+    return 0;
+}
+
+static assert(guardedByte(-1) == 0 && guardedByte(255) == 255 && guardedByte(256) == 0);
+static assert(guardedSigned(-128) == -128 && guardedSigned(128) == 0);
+static assert(guardedUnsigned(65535) == 65535 && guardedUnsigned(65536) == 0);
+static assert(guardedElse(-129) == 0 && guardedElse(127) == 127);
+static assert(guardedLocal(254) == 254 && guardedLocal(256) == 0);
+
+ubyte guardedPromotion(short x)
+{
+    if (0 <= x && x < 256)
+        return x;
+    return 0;
+}
+
+static assert(guardedPromotion(255) == 255 && guardedPromotion(-1) == 0);
+
+ubyte guardedLongBound(short x)
+{
+    if (0 <= x && x < 256L)
+        return x;
+    return 0;
+}
+
+static assert(guardedLongBound(-1) == 0 && guardedLongBound(255) == 255 &&
+              guardedLongBound(256) == 0);
+
+ubyte guardedMultiple(int x, int y)
+{
+    if (0 <= x && x <= 127)
+        return x;
+    if (y < 128 || y > 255)
+        return 0;
+    else
+        return y;
+}
+
+static assert(guardedMultiple(127, 256) == 127);
+static assert(guardedMultiple(-1, 255) == 255);
+static assert(guardedMultiple(-1, 256) == 0);
+
+auto guardedInference(int x)
+{
+    if (x >= 0 && x <= 255)
+        return x;
+    return ubyte(0);
+}
+
+static assert(is(typeof(guardedInference(0)) == int));
+
+static if (__traits(compiles, {
+    ubyte guardedTrait(int x)
+    {
+        if (x >= 0 && x <= 255)
+            return x;
+        return 0;
+    }
+}))
+    enum guardedTraitCompiles = true;
+else
+    enum guardedTraitCompiles = false;
+
+static assert(guardedTraitCompiles);

@@ -727,8 +727,41 @@ $(H3 $(LNAME2 vrp, Value Range Propagation))
     }
     ---
     )
-    $(P Note the implementation does not track the range of possible values for
-    mutable variables:)
+    $(P A branch of an $(D if) statement containing only $(D return x;)
+        may implicitly narrow $(D x) to the function's explicitly declared
+        return type if the condition restricts $(D x) to that type's range.
+        The function must return by value. Both types must be among
+        $(D byte), $(D ubyte), $(D short), $(D ushort), $(D int), $(D uint),
+        $(D long) and $(D ulong).)
+
+    $(P $(D x) must be a non-$(D shared) automatic local variable or a
+        value parameter of the same function. This rule excludes
+        $(D ref), $(D out) and $(D lazy) parameters, as well as returns
+        from $(D foreach) bodies implemented as delegates.)
+
+    $(P After constant folding, each comparison must use $(D x) and an
+        integer constant, in either order, with $(D <), $(D <=), $(D >)
+        or $(D >=). Each intermediate integer conversion of $(D x) must
+        preserve every value of its original type. The true branch of
+        $(D &&) and the false branch of $(D ||) combine the restrictions
+        of both operands. Negation exchanges the true and false cases.
+        If any operand is unsupported, this rule does not apply.)
+
+    $(SPEC_RUNNABLE_EXAMPLE_COMPILE
+    ---
+    ubyte checkedByte(int x)
+    {
+        if (x >= 0 && x <= 255)
+            return x;
+        return 0;
+    }
+    ---
+    )
+
+    $(P The restriction applies only to the direct return in that branch.
+        It does not apply to assignments or to a return following the
+        $(D if) statement. In general, the implementation does not track
+        the range of a mutable variable across statements.)
 
     $(SPEC_RUNNABLE_EXAMPLE_COMPILE
     ---
