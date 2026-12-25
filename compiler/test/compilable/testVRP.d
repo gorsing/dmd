@@ -624,3 +624,487 @@ else
     enum guardedTraitCompiles = false;
 
 static assert(guardedTraitCompiles);
+
+byte guardedShortToByte(short x)
+{
+    if (x >= -128 && x <= 127)
+        return x;
+    return 0;
+}
+
+ubyte guardedShortToUbyte(short x)
+{
+    if (x >= 0 && x <= 255)
+        return x;
+    return 0;
+}
+
+byte guardedUshortToByte(ushort x)
+{
+    if (x >= 0 && x <= 127)
+        return x;
+    return 0;
+}
+
+ubyte guardedUshortToUbyte(ushort x)
+{
+    if (x >= 0 && x <= 255)
+        return x;
+    return 0;
+}
+
+byte guardedIntToByte(int x)
+{
+    if (x >= -128 && x <= 127)
+        return x;
+    return 0;
+}
+
+ubyte guardedIntToUbyte(int x)
+{
+    if (x >= 0 && x <= 255)
+        return x;
+    return 0;
+}
+
+short guardedIntToShort(int x)
+{
+    if (x >= -32768 && x <= 32767)
+        return x;
+    return 0;
+}
+
+ushort guardedIntToUshort(int x)
+{
+    if (x >= 0 && x <= 65535)
+        return x;
+    return 0;
+}
+
+byte guardedUintToByte(uint x)
+{
+    if (x >= 0U && x <= 127U)
+        return x;
+    return 0;
+}
+
+ubyte guardedUintToUbyte(uint x)
+{
+    if (x >= 0U && x <= 255U)
+        return x;
+    return 0;
+}
+
+short guardedUintToShort(uint x)
+{
+    if (x >= 0U && x <= 32767U)
+        return x;
+    return 0;
+}
+
+ushort guardedUintToUshort(uint x)
+{
+    if (x >= 0U && x <= 65535U)
+        return x;
+    return 0;
+}
+
+byte guardedLongToByte(long x)
+{
+    if (x >= -128L && x <= 127L)
+        return x;
+    return 0;
+}
+
+ubyte guardedLongToUbyte(long x)
+{
+    if (x >= 0L && x <= 255L)
+        return x;
+    return 0;
+}
+
+short guardedLongToShort(long x)
+{
+    if (x >= -32768L && x <= 32767L)
+        return x;
+    return 0;
+}
+
+ushort guardedLongToUshort(long x)
+{
+    if (x >= 0L && x <= 65535L)
+        return x;
+    return 0;
+}
+
+int guardedLongToInt(long x)
+{
+    if (x >= -2147483648L && x <= 2147483647L)
+        return x;
+    return 0;
+}
+
+uint guardedLongToUint(long x)
+{
+    if (x >= 0L && x <= 4294967295L)
+        return x;
+    return 0;
+}
+
+byte guardedUlongToByte(ulong x)
+{
+    if (x >= 0UL && x <= 127UL)
+        return x;
+    return 0;
+}
+
+ubyte guardedUlongToUbyte(ulong x)
+{
+    if (x >= 0UL && x <= 255UL)
+        return x;
+    return 0;
+}
+
+short guardedUlongToShort(ulong x)
+{
+    if (x >= 0UL && x <= 32767UL)
+        return x;
+    return 0;
+}
+
+ushort guardedUlongToUshort(ulong x)
+{
+    if (x >= 0UL && x <= 65535UL)
+        return x;
+    return 0;
+}
+
+int guardedUlongToInt(ulong x)
+{
+    if (x >= 0UL && x <= 2147483647UL)
+        return x;
+    return 0;
+}
+
+uint guardedUlongToUint(ulong x)
+{
+    if (x >= 0UL && x <= 4294967295UL)
+        return x;
+    return 0;
+}
+
+static assert(guardedIntToShort(-32768) == -32768 && guardedIntToShort(32767) == 32767 &&
+              guardedIntToShort(32768) == 0);
+static assert(guardedUlongToUint(4294967295UL) == 4294967295 &&
+              guardedUlongToUint(4294967296UL) == 0);
+static assert(guardedLongToInt(-2147483648L) == -2147483648 &&
+              guardedLongToInt(2147483647L) == 2147483647 &&
+              guardedLongToInt(2147483648L) == 0);
+static assert(guardedLongToUint(4294967295L) == 4294967295 &&
+              guardedLongToUint(-1) == 0);
+static assert(guardedUintToShort(32767U) == 32767 && guardedUintToShort(32768U) == 0);
+static assert(guardedUshortToByte(127) == 127 && guardedUshortToByte(128) == 0);
+
+ubyte guardedStrict(int x)
+{
+    if (x > -1 && x < 256)
+        return x;
+    return 0;
+}
+
+byte guardedStrictSigned(long x)
+{
+    if (x > -129L && x < 128L)
+        return x;
+    return 0;
+}
+
+uint guardedStrictUint(ulong x)
+{
+    if (x < 4294967296UL)
+        return x;
+    return 0;
+}
+
+int guardedStrictInt(ulong x)
+{
+    if (x < 2147483648UL)
+        return x;
+    return 0;
+}
+
+static assert(guardedStrict(-1) == 0 && guardedStrict(0) == 0 &&
+              guardedStrict(255) == 255 && guardedStrict(256) == 0);
+static assert(guardedStrictSigned(-129) == 0 && guardedStrictSigned(-128) == -128 &&
+              guardedStrictSigned(127) == 127 && guardedStrictSigned(128) == 0);
+static assert(guardedStrictUint(4294967295UL) == 4294967295 &&
+              guardedStrictUint(4294967296UL) == 0);
+static assert(guardedStrictInt(2147483647UL) == 2147483647 &&
+              guardedStrictInt(2147483648UL) == 0);
+
+ubyte guardedConstParam(const int x)
+{
+    if (x >= 0 && x <= 255)
+        return x;
+    return 0;
+}
+
+ubyte guardedImmutableParam(immutable int x)
+{
+    if (x >= 0 && x <= 255)
+        return x;
+    return 0;
+}
+
+ubyte guardedInoutParam(inout int x)
+{
+    if (x >= 0 && x <= 255)
+        return x;
+    return 0;
+}
+
+ubyte guardedInParam(in int x)
+{
+    if (x >= 0 && x <= 255)
+        return x;
+    return 0;
+}
+
+const(ubyte) guardedConstTarget(int x)
+{
+    if (x >= 0 && x <= 255)
+        return x;
+    return 0;
+}
+
+immutable(ubyte) guardedImmutableTarget(int x)
+{
+    if (x >= 0 && x <= 255)
+        return x;
+    return 0;
+}
+
+shared(ubyte) guardedSharedTarget(int x)
+{
+    if (x >= 0 && x <= 255)
+        return x;
+    return 0;
+}
+
+inout(ubyte) guardedInoutTarget(inout int x)
+{
+    if (x >= 0 && x <= 255)
+        return x;
+    return 0;
+}
+
+ubyte guardedConstLocal(int input)
+{
+    const x = input;
+    if (x >= 0 && x <= 255)
+        return x;
+    return 0;
+}
+
+auto ref ubyte guardedAutoRefReturn(int x)
+{
+    if (x >= 0 && x <= 255)
+        return x;
+    return 0;
+}
+
+ubyte guardedForeachArray(int[] a)
+{
+    foreach (int v; a)
+        if (v >= 0 && v <= 255)
+            return v;
+    return 0;
+}
+
+static assert(guardedForeachArray([5, 256]) == 5);
+
+ubyte guardedForeachRange()
+{
+    foreach (int v; 100 .. 110)
+        if (v >= 0 && v <= 255)
+            return v;
+    return 0;
+}
+
+static assert(guardedForeachRange() == 100);
+
+struct GuardedRange
+{
+    int[] data;
+
+    int front() { return data[0]; }
+    bool empty() { return data.length == 0; }
+    void popFront() { data = data[1 .. $]; }
+}
+
+ubyte guardedForeachProtocol(GuardedRange r)
+{
+    foreach (int v; r)
+        if (v >= 0 && v <= 255)
+            return v;
+    return 0;
+}
+
+ubyte guardedNested(int input)
+{
+    ubyte inner(int x)
+    {
+        if (x >= 0 && x <= 255)
+            return x;
+        return 0;
+    }
+    return inner(input);
+}
+
+static assert(guardedNested(255) == 255);
+
+ubyte guardedTemplate(T)(T x)
+{
+    if (x >= 0 && x <= 255)
+        return x;
+    return 0;
+}
+
+static assert(guardedTemplate(200) == 200);
+static assert(guardedTemplate(200L) == 200);
+
+ubyte guardedAutoRefRvalue(T)(auto ref T x)
+{
+    if (x >= 0 && x <= 255)
+        return x;
+    return 0;
+}
+
+static assert(guardedAutoRefRvalue(200) == 200);
+
+void guardedLambdas()
+{
+    auto fp = function ubyte(int x)
+    {
+        if (x >= 0 && x <= 255)
+            return x;
+        return 0;
+    };
+    auto dg = delegate ubyte(int x)
+    {
+        if (x >= 0 && x <= 255)
+            return x;
+        return 0;
+    };
+}
+
+ubyte guardedBraces(int x)
+{
+    if (x >= 0 && x <= 255)
+    {
+        return x;
+    }
+    return 0;
+}
+
+ubyte guardedStaticIf(int x)
+{
+    if (x >= 0 && x <= 255)
+    {
+        static if (true)
+            return x;
+    }
+    return 0;
+}
+
+ubyte guardedPragma(int x)
+{
+    if (x >= 0 && x <= 255)
+    {
+        pragma(inline, true);
+        return x;
+    }
+    return 0;
+}
+
+ubyte guardedStaticAssert(int x)
+{
+    if (x >= 0 && x <= 255)
+    {
+        static assert(true);
+        return x;
+    }
+    return 0;
+}
+
+ubyte guardedTryCatch(int x)
+{
+    if (x >= 0 && x <= 255)
+    {
+        try
+        {
+            return x;
+        }
+        catch (Exception)
+        {
+        }
+    }
+    return 0;
+}
+
+ubyte guardedTryCatchOuter(int x)
+{
+    try
+    {
+        if (x >= 0 && x <= 255)
+            return x;
+    }
+    catch (Exception)
+    {
+    }
+    return 0;
+}
+
+ubyte guardedTryFinallyOuter(int x)
+{
+    try
+    {
+        if (x >= 0 && x <= 255)
+            return x;
+    }
+    finally
+    {
+    }
+    return 0;
+}
+
+ubyte guardedInLoop(int x)
+{
+    for (;;)
+    {
+        if (x >= 0 && x <= 255)
+            return x;
+        return 0;
+    }
+}
+
+ubyte guardedInSwitch(int x)
+{
+    switch (x)
+    {
+        default:
+            if (x >= 0 && x <= 255)
+                return x;
+    }
+    return 0;
+}
+
+ubyte guardedInWhile(int x)
+{
+    while (true)
+    {
+        if (x >= 0 && x <= 255)
+            return x;
+        return 0;
+    }
+}

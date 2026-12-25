@@ -730,22 +730,41 @@ $(H3 $(LNAME2 vrp, Value Range Propagation))
     $(P A branch of an $(D if) statement containing only $(D return x;)
         may implicitly narrow $(D x) to the function's explicitly declared
         return type if the condition restricts $(D x) to that type's range.
-        The function must return by value. Both types must be among
-        $(D byte), $(D ubyte), $(D short), $(D ushort), $(D int), $(D uint),
-        $(D long) and $(D ulong).)
+        This applies to either branch: the condition must be true for the
+        $(D if) body and false for the $(D else) body. The function must
+        return by value. Both types must be among $(D byte), $(D ubyte),
+        $(D short), $(D ushort), $(D int), $(D uint), $(D long) and
+        $(D ulong).)
 
     $(P $(D x) must be a non-$(D shared) automatic local variable or a
         value parameter of the same function. This rule excludes
-        $(D ref), $(D out) and $(D lazy) parameters, as well as returns
-        from $(D foreach) bodies implemented as delegates.)
+        $(D ref), $(D out) and $(D lazy) parameters, $(D ref) $(D foreach)
+        iteration variables, as well as returns from $(D foreach) bodies
+        implemented as delegates. Qualifiers on $(D x) other than
+        $(D shared), and qualifiers on the return type, do not prevent the
+        rule.)
+
+    $(P A branch qualifies when semantic analysis reduces it to only
+        $(D return x;). Braces around a single return are equivalent.
+        Compile-time conditionals ($(D static if), $(D debug),
+        $(D version)) that select the return, $(D pragma) and
+        $(D static assert) statements with no runtime effect, and a
+        $(D try) statement with no $(D finally) whose $(D catch) clauses
+        are all eliminated do not count as additional statements. A
+        branch containing a label, empty statement, declaration,
+        $(D with), $(D static foreach), loop, $(D try)/$(D finally),
+        scope guard, or other statement does not qualify.)
 
     $(P After constant folding, each comparison must use $(D x) and an
         integer constant, in either order, with $(D <), $(D <=), $(D >)
-        or $(D >=). Each intermediate integer conversion of $(D x) must
-        preserve every value of its original type. The true branch of
-        $(D &&) and the false branch of $(D ||) combine the restrictions
-        of both operands. Negation exchanges the true and false cases.
-        If any operand is unsupported, this rule does not apply.)
+        or $(D >=). The constant must have one of the integer types listed
+        above as its type in the comparison; a value of an enum type is not
+        itself an integer type and does not qualify without a cast. Each
+        intermediate integer conversion of $(D x) must preserve every value
+        of its original type. The true branch of $(D &&) and the false
+        branch of $(D ||) combine the restrictions of both operands.
+        Negation exchanges the true and false cases. If any operand is
+        unsupported, this rule does not apply.)
 
     $(SPEC_RUNNABLE_EXAMPLE_COMPILE
     ---
