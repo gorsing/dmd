@@ -1906,7 +1906,8 @@ $(DDSUBLINK spec/function, function-return-values, return value).)
 
 $(P *Expression* is required if the function specifies a return type that is
 not void. The *Expression* is implicitly converted to the function return
-type.)
+type, including through
+$(DDSUBLINK spec/type, guarded-return-narrowing, guarded narrowing).)
 
 $(P
         An *Expression* of type void is allowed if the function specifies

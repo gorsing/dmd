@@ -348,6 +348,7 @@ void function(int) fp = &f; // pure is covariant with non-pure
     - $(DDSUBLINK spec/const3, implicit_qualifier_conversions,
       Implicit Qualifier Conversions)
     - $(DDSUBLINK spec/expression, cast_integers, Casting Integers)
+    - $(RELATIVE_LINK2 vrp, Value Range Propagation)
 
 $(H3 $(LNAME2 class-conversions, Class Element Conversion))
 
@@ -678,6 +679,11 @@ ulong  u4 = -1; // ok, -1 can be represented in a long, which can be converted t
 ---
 )
 
+    $(P Narrowing conversions are possible through
+        $(RELATIVE_LINK2 vrp, value range propagation), including
+        $(RELATIVE_LINK2 guarded-return-narrowing, guarded narrowing) of a
+        directly returned integer.)
+
 $(H3 $(LNAME2 floating-point-conversions, Floating Point Type Conversions))
 
     * Integral types implicitly convert to floating point types.
@@ -707,7 +713,9 @@ $(H3 $(LNAME2 vrp, Value Range Propagation))
         If that range of values matches or is a subset of a narrower
         target type's value range, implicit
         conversion is allowed. If a subexpression is known at compile-time,
-        that can further narrow the range of values.)
+        that can further narrow the range of values. An $(D if) condition
+        can also restrict the range of a variable at a direct return;
+        see $(RELATIVE_LINK2 guarded-return-narrowing, Guarded Return Narrowing).)
 
     $(SPEC_RUNNABLE_EXAMPLE_COMPILE
     ---
@@ -727,60 +735,6 @@ $(H3 $(LNAME2 vrp, Value Range Propagation))
     }
     ---
     )
-    $(P A branch of an $(D if) statement containing only $(D return x;)
-        may implicitly narrow $(D x) to the function's explicitly declared
-        return type if the condition restricts $(D x) to that type's range.
-        This applies to either branch: the condition must be true for the
-        $(D if) body and false for the $(D else) body. The function must
-        return by value. Both types must be among $(D byte), $(D ubyte),
-        $(D short), $(D ushort), $(D int), $(D uint), $(D long) and
-        $(D ulong).)
-
-    $(P $(D x) must be a non-$(D shared) automatic local variable or a
-        value parameter of the same function. This rule excludes
-        $(D ref), $(D out) and $(D lazy) parameters, $(D ref) $(D foreach)
-        iteration variables, as well as returns from $(D foreach) bodies
-        implemented as delegates. Qualifiers on $(D x) other than
-        $(D shared), and qualifiers on the return type, do not prevent the
-        rule.)
-
-    $(P A branch qualifies when semantic analysis reduces it to only
-        $(D return x;). Braces around a single return are equivalent.
-        Compile-time conditionals ($(D static if), $(D debug),
-        $(D version)) that select the return, $(D pragma) and
-        $(D static assert) statements with no runtime effect, and a
-        $(D try) statement with no $(D finally) whose $(D catch) clauses
-        are all eliminated do not count as additional statements. A
-        branch containing a label, empty statement, declaration,
-        $(D with), $(D static foreach), loop, $(D try)/$(D finally),
-        scope guard, or other statement does not qualify.)
-
-    $(P After constant folding, each comparison must use $(D x) and an
-        integer constant, in either order, with $(D <), $(D <=), $(D >)
-        or $(D >=). The constant must have one of the integer types listed
-        above as its type in the comparison; a value of an enum type is not
-        itself an integer type and does not qualify without a cast. Each
-        intermediate integer conversion of $(D x) must preserve every value
-        of its original type. The true branch of $(D &&) and the false
-        branch of $(D ||) combine the restrictions of both operands.
-        Negation exchanges the true and false cases. If any operand is
-        unsupported, this rule does not apply.)
-
-    $(SPEC_RUNNABLE_EXAMPLE_COMPILE
-    ---
-    ubyte checkedByte(int x)
-    {
-        if (x >= 0 && x <= 255)
-            return x;
-        return 0;
-    }
-    ---
-    )
-
-    $(P The restriction applies only to the direct return in that branch.
-        It does not apply to assignments or to a return following the
-        $(D if) statement. In general, the implementation does not track
-        the range of a mutable variable across statements.)
 
     $(SPEC_RUNNABLE_EXAMPLE_COMPILE
     ---
@@ -799,6 +753,89 @@ $(H3 $(LNAME2 vrp, Value Range Propagation))
     )
     * For more information, see $(LINK2 https://digitalmars.com/articles/b62.html, the dmc article).
     * See also: $(LINK https://en.wikipedia.org/wiki/Value_range_analysis).
+
+$(H4 $(LNAME2 guarded-return-narrowing, Guarded Return Narrowing))
+
+    $(P A branch of an $(D if) statement containing only $(D return x;)
+        may implicitly narrow $(D x) to the function's explicitly declared
+        return type if the condition restricts $(D x) to that type's range.
+        This applies to either branch: the condition must be true for the
+        $(D if) body and false for the $(D else) body. The function must
+        return by value. Both types must be among $(D byte), $(D ubyte),
+        $(D short), $(D ushort), $(D int), $(D uint), $(D long) and
+        $(D ulong).)
+
+    $(P $(D x) must be a non-$(D shared) automatic local variable or a
+        value parameter of the same function. This rule excludes
+        $(D ref), $(D out) and $(D lazy) parameters, $(D ref) $(D foreach)
+        iteration variables, as well as returns from $(D foreach) bodies
+        implemented as delegates. Qualifiers on $(D x) other than
+        $(D shared), and qualifiers on the return type, do not prevent the
+        rule.)
+
+    $(P A branch qualifies when compile-time constructs are resolved and
+        it reduces to only $(D return x;). Braces around a single return
+        are equivalent, as are $(D static if), $(D debug), $(D version),
+        $(D pragma), $(D static assert), and $(D mixin) statements that
+        expand to nothing or solely to that return. A branch containing a
+        label, empty statement, declaration, $(D with), $(D static foreach),
+        loop, $(D try)/$(D finally), scope guard, or other statement does
+        not qualify.)
+
+    $(IMPLEMENTATION_DEFINED Whether a $(D try) statement with no
+        $(D finally) whose $(D catch) clauses are eliminated qualifies.)
+
+    $(P After $(RELATIVE_LINK2 integer-promotions, integer promotions) and
+        $(RELATIVE_LINK2 usual-arithmetic-conversions, usual arithmetic conversions),
+        each comparison must use $(D x) (possibly wrapped in integer
+        conversions that preserve every value of $(D x)'s declared type)
+        and an integer constant of the resulting common integer type,
+        in either order, with $(D <), $(D <=), $(D >) or $(D >=).
+        Constants of enum, character, or $(D bool) type do not qualify
+        unless converted to one of the eight integer types above.
+        Only the true branch of $(D &&) and the false branch of $(D ||)
+        combine the restrictions of both operands. Negation exchanges
+        the true and false cases of its operand. If any operand is
+        unsupported, this rule does not apply.)
+
+    $(SPEC_RUNNABLE_EXAMPLE_COMPILE
+    ---
+    ubyte checkedByte(int x)
+    {
+        if (x >= 0 && x <= 255)
+            return x;
+        return 0;
+    }
+
+    ubyte checkedByteMixin(int x)
+    {
+        if (x >= 0 && x <= 255)
+            mixin("return x;");
+        return 0;
+    }
+    ---
+    )
+
+    $(SPEC_RUNNABLE_EXAMPLE_FAIL
+    ---
+    ubyte tooWide(int x)
+    {
+        if (x >= 0 && x <= 256) // 256 is not in ubyte's range
+            return x; // error
+        return 0;
+    }
+    ---
+    )
+
+    $(P The restriction applies only to the direct return in that branch.
+        It does not apply to assignments or to a return following the
+        $(D if) statement. In general, the implementation does not track
+        the range of a mutable variable across statements.)
+
+    $(NOTE Because this rule adds an implicit conversion, code such as
+        $(DDSUBLINK spec/traits, compiles, __traits(compiles)) that checks
+        whether a function body compiles may succeed for functions that
+        were previously rejected, which can affect overload resolution.)
 
 
 $(H2 $(LNAME2 void, $(D void)))
