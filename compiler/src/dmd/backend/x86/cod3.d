@@ -2022,12 +2022,14 @@ void doswitch(ref CGstate cg, ref CodeBuilder cdb, block* b)
     /* Three kinds of switch strategies - pick one
      */
     const ncases = b.Bswitch.length;
+    const index64 = I64 && sz == 8;
+    const largeMin = index64 && vmin != cast(int)vmin;
     if (ncases <= 3 || cg.AArch64)
         goto Lifthen;
     else if (config.flags3 & CFG3ibt)
         goto Lifthen;           // no jump table for ENDBR
-    else if (I64 && sz == 8 && vmin != cast(int)vmin)
-        goto Lifthen;           // vmin does not fit in SUB reg,imm32
+    else if (largeMin && ncases < 32)
+        goto Lifthen;           // small switches may not amortize the extra register and indirect jump
     else if (cast(targ_ullong)(vmax - vmin) <= ncases * 3)
         goto Ljmptab;           // >= 33% of the table is case values, rest is default
     else
@@ -2127,8 +2129,15 @@ void doswitch(ref CGstate cg, ref CodeBuilder cdb, block* b)
         }
         if (vmin)                       // if there is a minimum
         {
-            cdb.genc2(0x81,modregrm(3,5,reg),cast(targ_size_t)vmin); // SUB reg,vmin
-            if (I64 && sz == 8)
+            // SUB r64,imm32 sign-extends the immediate.
+            if (largeMin)
+            {
+                const sreg = regwithvalue(cdb, cg.allregs & ~mask(reg), cast(targ_size_t)vmin, 64);
+                genregs(cdb, 0x2B, reg, sreg); // SUB reg,sreg
+            }
+            else
+                cdb.genc2(0x81,modregrm(3,5,reg),cast(targ_size_t)vmin); // SUB reg,vmin
+            if (index64)
                 code_orrex(cdb.last(), REX_W);
             if (dword)
             {   cdb.genc2(0x81,modregrm(3,3,reg2),cast(targ_size_t)MSREG(vmin)); // SBB reg2,vmin
@@ -2139,10 +2148,11 @@ void doswitch(ref CGstate cg, ref CodeBuilder cdb, block* b)
         {   gentstreg(cdb,reg2);              // TEST reg2,reg2
             genjmp(cdb,JNE,FL.block,b.Bsucc[0]); // JNE default
         }
-        if (vmax - vmin != REGMASK)     // if there is a maximum
+        // REGMASK covers only 16 bits of the index.
+        if (index64 || vmax - vmin != REGMASK)
         {                               // CMP reg,vmax-vmin
             cdb.genc2(0x81,modregrm(3,7,reg),cast(targ_size_t)(vmax-vmin));
-            if (I64 && sz == 8)
+            if (index64)
                 code_orrex(cdb.last(), REX_W);
             genjmp(cdb,JA,FL.block,b.Bsucc[0]);  // JA default
         }
