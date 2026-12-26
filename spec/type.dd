@@ -777,13 +777,11 @@ $(H4 $(LNAME2 guarded-return-narrowing, Guarded Return Narrowing))
         it reduces to only $(D return x;). Braces around a single return
         are equivalent, as are $(D static if), $(D debug), $(D version),
         $(D pragma), $(D static assert), and $(D mixin) statements that
-        expand to nothing or solely to that return. A branch containing a
-        label, empty statement, declaration, $(D with), $(D static foreach),
-        loop, $(D try)/$(D finally), scope guard, or other statement does
-        not qualify.)
-
-    $(IMPLEMENTATION_DEFINED Whether a $(D try) statement with no
-        $(D finally) whose $(D catch) clauses are eliminated qualifies.)
+        expand to nothing or solely to that return. After that
+        resolution, a branch containing a label, empty statement,
+        declaration, $(D with), $(D static foreach), loop,
+        $(D try)/$(D catch)/$(D finally), scope guard, or other statement
+        does not qualify.)
 
     $(P After $(RELATIVE_LINK2 integer-promotions, integer promotions) and
         $(RELATIVE_LINK2 usual-arithmetic-conversions, usual arithmetic conversions),

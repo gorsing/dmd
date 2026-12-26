@@ -133,7 +133,8 @@ private bool refineIntRange(Expression cond, bool truth, VarDeclaration v, ref I
     const reversed = b.e1.isIntegerExp() !is null;
     auto operand = reversed ? b.e2 : b.e1;
     auto num = (reversed ? b.e1 : b.e2).isIntegerExp();
-    if (!num || num.type.ty != operand.type.ty || !isRangeInteger(num.type.ty))
+    const numTy = num ? num.type.toBasetype().ty : TY.Terror;
+    if (!num || numTy != operand.type.ty || !isRangeInteger(numTy))
         return false;
 
     // A comparison can promote short to int and then to long.
@@ -163,7 +164,30 @@ private bool refineIntRange(Expression cond, bool truth, VarDeclaration v, ref I
         if (bound > range.imin)
             range.imin = bound;
     }
-    return range.imin <= range.imax;
+    return true;
+}
+
+private extern(C++) final class FindStatement : StoppableVisitor
+{
+    alias visit = typeof(super).visit;
+
+    private Statement target;
+
+    extern (D) this(Statement target) scope @safe
+    {
+        this.target = target;
+    }
+
+    override void visit(Statement s)
+    {
+        stop = s is target;
+    }
+}
+
+private bool containsStatement(Statement root, Statement target)
+{
+    scope finder = new FindStatement(target);
+    return walkPostorder(root, finder);
 }
 
 /// Index direct returns once, and only if an ordinary conversion failed.
@@ -177,9 +201,30 @@ private extern(C++) final class ReturnGuards : StoppableVisitor
     private static extern (D) ReturnStatement directReturn(Statement body)
     {
         // A label could bypass the condition. An earlier statement could change x.
-        while (body && body.isScopeStatement())
-            body = body.isScopeStatement().statement;
-        return body ? body.isReturnStatement() : null;
+        while (body)
+        {
+            if (auto ss = body.isScopeStatement())
+            {
+                body = ss.statement;
+                continue;
+            }
+            if (auto cs = body.isCompoundStatement())
+            {
+                Statement only;
+                foreach (s; cs.statements)
+                {
+                    if (!s)
+                        continue;
+                    if (only)
+                        return null;
+                    only = s;
+                }
+                body = only;
+                continue;
+            }
+            return body.isReturnStatement();
+        }
+        return null;
     }
 
     override void visit(Statement s)
@@ -217,9 +262,26 @@ private extern(C++) final class ReturnGuards : StoppableVisitor
         if (!guard)
             return false;
 
+        // A catch eliminated by semantic analysis leaves no statement in the
+        // branch, but its tryBody chain entry still records the try/catch.
+        for (auto stb = rs.scope_.tryBody; stb; )
+        {
+            if (auto stc = stb.isTryCatchStatement())
+            {
+                if (stc.catches.length == 0 && stc._body &&
+                    !containsStatement(stc._body, guard))
+                    return false;
+                stb = stc.tryBody;
+            }
+            else if (auto stf = stb.isTryFinallyStatement())
+                stb = stf.tryBody;
+            else
+                break;
+        }
+
         const truth = directReturn(guard.ifbody) is rs;
         range = intRangeFromType(v.type);
-        return refineIntRange(guard.condition, truth, v, range);
+        return refineIntRange(guard.condition, truth, v, range) && range.imin <= range.imax;
     }
 }
 
@@ -1096,10 +1158,10 @@ private extern(C++) final class Semantic3Visitor : Visitor
                             if (!hasCopyCtor || !exp.isLvalue())
                             {
                                 IntRange range;
-                                const guarded = !match && exp is rs.exp &&
+                                const recognized = !match && exp is rs.exp &&
                                     guards.rangeFor(rs, funcdecl, tret, range);
                                 const errors = global.startGagging();
-                                auto implicitlyCastedExp = guarded
+                                auto implicitlyCastedExp = recognized
                                     ? exp.isVarExp().implicitCastWithRange(sc3, tret, range)
                                     : exp.implicitCastTo(sc3, tret);
                                 global.endGagging(errors);
@@ -1116,6 +1178,13 @@ private extern(C++) final class Semantic3Visitor : Visitor
                                         types[0],
                                         types[1],
                                     );
+
+                                    if (recognized)
+                                        eSink.errorSupplemental(
+                                            exp.loc,
+                                            "guard does not restrict `%s` to the range of `%s`",
+                                            exp.toErrMsg(),
+                                            tret.toErrMsg());
 
                                     if (const func = exp.type.isFunction_Delegate_PtrToFunction())
                                         if (func.next.equals(tret))

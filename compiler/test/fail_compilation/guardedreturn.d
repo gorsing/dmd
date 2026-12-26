@@ -1,50 +1,55 @@
 /*
 TEST_OUTPUT:
 ---
-fail_compilation/guardedreturn.d(54): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(61): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(68): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(77): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(87): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(94): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(102): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(108): Error: return value `x` of type `uint` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(115): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(124): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(130): Error: return value `x` of type `uint` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(139): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(147): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(154): Error: return value `x` of type `uint` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(161): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(169): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(175): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(182): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(189): Error: return value `x()` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(196): Error: return value `x` of type `shared(int)` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(204): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(211): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(218): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(225): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(233): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(242): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(249): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(256): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(264): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(274): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(289): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(299): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(314): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(59): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(59):        guard does not restrict `x` to the range of `ubyte`
+fail_compilation/guardedreturn.d(66): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(66):        guard does not restrict `x` to the range of `ubyte`
+fail_compilation/guardedreturn.d(73): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(82): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(92): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(99): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(107): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(113): Error: return value `x` of type `uint` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(120): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(129): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(129):        guard does not restrict `x` to the range of `ubyte`
+fail_compilation/guardedreturn.d(135): Error: return value `x` of type `uint` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(144): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(152): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(159): Error: return value `x` of type `uint` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(166): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(174): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(180): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(187): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(194): Error: return value `x()` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(201): Error: return value `x` of type `shared(int)` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(209): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(216): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(223): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(230): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(238): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(238):        guard does not restrict `x` to the range of `ubyte`
+fail_compilation/guardedreturn.d(247): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(247):        guard does not restrict `x` to the range of `ubyte`
+fail_compilation/guardedreturn.d(254): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(261): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(269): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(279): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(294): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(304): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(319): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
 fail_compilation/guardedreturn.d(327): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(334): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(343): Error: cannot implicitly convert expression `x` of type `int` to `ubyte`
-fail_compilation/guardedreturn.d(350): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(357): Error: template instance `guardedreturn.guardedAutoRef!int` error instantiating
-fail_compilation/guardedreturn.d(366): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(376): Error: return value `v` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(392): Error: return value `v` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(400): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(410): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
-fail_compilation/guardedreturn.d(421): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(336): Error: cannot implicitly convert expression `x` of type `int` to `ubyte`
+fail_compilation/guardedreturn.d(343): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(350): Error: template instance `guardedreturn.guardedAutoRef!int` error instantiating
+fail_compilation/guardedreturn.d(359): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(369): Error: return value `v` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(385): Error: return value `v` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(393): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(403): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(414): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
+fail_compilation/guardedreturn.d(429): Error: return value `x` of type `int` does not match return type `ubyte`, and cannot be implicitly converted
 ---
 */
 
@@ -316,18 +321,6 @@ ubyte guardedScopeExit(int x)
     return 0;
 }
 
-enum GuardedLimit : int
-{
-    max = 255
-}
-
-ubyte guardedEnumBound(int x)
-{
-    if (x >= 0 && x <= GuardedLimit.max)
-        return x;
-    return 0;
-}
-
 ubyte guardedDcharBound(int x)
 {
     if (x >= 0 && x <= '\U000000FF')
@@ -421,6 +414,21 @@ ubyte guardedTryCatchRetained(int x)
             return x;
         }
         catch (Error)
+        {
+        }
+    }
+    return 0;
+}
+
+ubyte guardedTryCatchEliminated(int x)
+{
+    if (x >= 0 && x <= 255)
+    {
+        try
+        {
+            return x;
+        }
+        catch (Exception)
         {
         }
     }
