@@ -1,0 +1,22 @@
+Allow integer narrowing on a directly guarded return
+
+A local integer or a value parameter can now be returned without an
+explicit cast when an $(D if) condition proves that the value fits
+the declared return type. The return must be the only statement
+in its branch.
+
+---
+ubyte checkedByte(int x)
+{
+    if (0 <= x && x < 256)
+        return x;
+    return 0;
+}
+---
+
+Changing the upper bound to $(D x <= 256) still requires an explicit
+conversion. A return after the $(D if) does not inherit its bounds.
+
+A template constraint using $(D __traits(compiles, ...)) may now
+succeed for a previously rejected function. If that makes a call
+ambiguous, make the overload constraints mutually exclusive.
