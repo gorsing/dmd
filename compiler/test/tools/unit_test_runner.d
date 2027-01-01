@@ -253,6 +253,11 @@ Params:
 */
 string[] buildCmdArgs(string runnerPath, string outputPath, const string[] testFiles)
 {
+    // Use custom druntime and Phobos locations when provided by `run.d`
+    // instead of relying solely on the compiler's dmd.conf.
+    const druntimePath = environment.get("DRUNTIME_PATH", testPath("../../druntime"));
+    const phobosPath = environment.get("PHOBOS_PATH", testPath("../../../phobos"));
+
     auto flags = chain([
         "-version=NoBackend",
         "-version=GC",
@@ -273,6 +278,16 @@ string[] buildCmdArgs(string runnerPath, string outputPath, const string[] testF
         testFiles.map!(f => relativePath(f, compilerRootDir)),
         [ runnerPath ]
     ).array;
+
+    flags ~= "-I" ~ druntimePath.buildPath("import");
+    flags ~= "-I" ~ phobosPath;
+    version (Windows)
+    {
+        // The linker search path is provided through the LIB environment
+        // variable on Windows.
+    }
+    else
+        flags ~= "-L-L" ~ phobosPath.buildPath("generated", os, build, model);
 
     // Generate coverage reports if requested
     if (environment.get("DMD_TEST_COVERAGE", "0") == "1")

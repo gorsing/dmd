@@ -376,8 +376,10 @@ Environment variables
     AUTO_UPDATE:   set to 1 to auto-update mismatching test output
     CC:            C++ compiler to use, ex: cl, g++
     DMD:           compiler to use, ex: ../src/dmd (required)
+    DRUNTIME_PATH: path to the druntime checkout (default: ../../druntime)
     MODEL:         32 or 64 (required)
     OS:            windows, linux, freebsd, osx, netbsd, dragonflybsd
+    PHOBOS_PATH:   path to the Phobos checkout (default: ../../../phobos)
     REQUIRED_ARGS: arguments always passed to the compiler
     RESULTS_DIR:   base directory for test results
 

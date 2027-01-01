@@ -24,7 +24,9 @@ module dmd.root.speller;
  *      T.init = no correct spellings found,
  *      otherwise the value returned by dg() for first possible correct spelling
  */
-auto speller(alias dg)(const(char)[] seed)
+// Let @nogc/nothrow be inferred from dg: semantic lookup callbacks may allocate or throw.
+// Keep this @system because a callback can return a value that aliases the scratch buffer.
+@system auto speller(alias dg)(const(char)[] seed)
 if (isSearchFunction!dg)
 {
     const size_t maxdist = seed.length < 4 ? seed.length / 2 : 2;
@@ -54,7 +56,7 @@ alias searchFunctionType(alias fun) = typeof(() {int x; return fun("", x);}());
  * Returns:
  *      whatever dg returns, null if no match
  */
-auto spellerX(alias dg)(const(char)[] seed, bool flag)
+@system auto spellerX(alias dg)(const(char)[] seed, bool flag)
 {
     if (!seed.length)
         return null;
@@ -147,7 +149,7 @@ auto spellerX(alias dg)(const(char)[] seed, bool flag)
  * Returns:
  *      whatever dg returns, null if no match
  */
-auto spellerY(alias dg)(const(char)[] seed, size_t index, out int cost)
+@system auto spellerY(alias dg)(const(char)[] seed, size_t index, out int cost)
 {
     if (!seed.length)
         return null;
@@ -223,7 +225,7 @@ immutable string idchars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ
  *      true    if the cost is less or equal 0, meaning we can stop looking
  *      false   otherwise
  */
-bool combineSpellerResult(T)(ref T p, ref int cost, T np, int ncost)
+@system bool combineSpellerResult(T)(ref T p, ref int cost, T np, int ncost)
 {
     if (np && ncost < cost) // if np is better
     {

@@ -20,12 +20,13 @@ string[] defaultImportPaths()
     import std.path : buildNormalizedPath, buildPath, dirName;
     import std.process : environment;
 
+    // `DRUNTIME_PATH` and `PHOBOS_PATH` are checkout roots, matching `run.d`.
     enum dlangDir = __FILE_FULL_PATH__.dirName.buildNormalizedPath("..", "..", "..");
-    enum druntimeDir = dlangDir.buildPath("druntime", "import");
+    enum druntimeDir = dlangDir.buildPath("druntime");
     enum phobosDir = dlangDir.buildPath("..", "phobos");
 
     return [
-        environment.get("DRUNTIME_PATH", druntimeDir),
+        environment.get("DRUNTIME_PATH", druntimeDir).buildPath("import"),
         environment.get("PHOBOS_PATH", phobosDir)
     ];
 }

@@ -48,6 +48,9 @@ extern (C++) struct Optional(T)
     private bool present;
 
   nothrow:
+  @nogc:
+  @safe:
+  pure:
 
     /// Creates an `Optional` with the given value
     this(T value)

@@ -21,15 +21,18 @@ extern (C++) struct complex_t
     real_t im;
 
   nothrow:
+  @nogc:
+  @safe:
+  pure:
 
     this() @disable;
 
     this(real_t re)
     {
-        this(re, CTFloat.zero);
+        this(re, real_t(0));
     }
 
-    this(real_t re, real_t im) @safe
+    this(real_t re, real_t im)
     {
         this.re = re;
         this.im = im;
@@ -105,12 +108,12 @@ extern (C++) struct complex_t
     }
 }
 
-extern (C++) real_t creall(complex_t x) @safe
+extern (C++) real_t creall(complex_t x) pure @nogc @safe
 {
     return x.re;
 }
 
-extern (C++) real_t cimagl(complex_t x) @safe
+extern (C++) real_t cimagl(complex_t x) pure @nogc @safe
 {
     return x.im;
 }
