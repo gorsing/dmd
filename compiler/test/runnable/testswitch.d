@@ -733,15 +733,13 @@ void test15538()
 /*****************************************/
 // https://github.com/dlang/dmd/issues/24788
 
-int f24788(long min)(long x)
+int f24788(alias min, int n = 4)(typeof(min) x)
 {
     switch (x)
     {
-        case min:     return 1;
-        case min + 1: return 2;
-        case min + 2: return 3;
-        case min + 3: return 4;
-        default:      return 0;
+        static foreach (i; 0 .. n)
+            case min + i: return i + 1;
+        default: return 0;
     }
 }
 
@@ -752,6 +750,15 @@ void test24788()
         assert(f24788!min(min + 1) == 2);
         assert(f24788!min(min + 1 + 0x1_0000_0000L) == 0);
     }
+
+    assert(f24788!5UL(0x1_0000_0005UL) == 0);
+
+    enum high = 0x8000_0001_0000_0005UL;
+    alias table = f24788!(high, 32);
+    assert(table(high) == 1);
+    assert(table(high + 31) == 32);
+    assert(table(high + 32) == 0);
+    assert(table(5UL) == 0);
 }
 
 /*****************************************/
